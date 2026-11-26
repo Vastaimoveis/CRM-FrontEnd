@@ -154,11 +154,9 @@ export function useLeadsPage() {
         leadId: string,
         userId: string
     ) => {
-        const userIdFetch = filters.userId;
-        const result = await patchLeadCorretor(leadId, userId);
 
+        const result = await patchLeadCorretor(leadId, userId);
         if (!result) return;
-        fetchFilteredLeads({ ...filters, userId:  userIdFetch});
         showToast("Corretor alterado com sucesso", "success");
         setSendModal(null);
     }, [patchLeadCorretor, showToast]);

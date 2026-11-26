@@ -222,6 +222,7 @@ export function LeadProvider({ children }: { children: ReactNode }) {
         async (leadId: string, userId: string) => {
             try {
                 const patched = await runPatchLeadCorretor(leadId, userId);
+                await fetchFilteredLeads(filters);
 
                 setLeads(prev =>
                     prev.map(lead =>
@@ -235,7 +236,7 @@ export function LeadProvider({ children }: { children: ReactNode }) {
                 return null;
             }
         },
-        [runPatchLeadCorretor, handleError]
+        [runPatchLeadCorretor, handleError, filters, fetchFilteredLeads]
     );
 
     const deleteLead = useCallback(async (
