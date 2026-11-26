@@ -80,9 +80,9 @@ function LeadsFilter({
                         }
                         className="
                             w-full appearance-none
-                            rounded-lg border border-slate-200
+                            rounded-lg border 
                             bg-white py-2 pl-3 pr-9
-                            text-sm outline-none
+                            text-sm outline-none border-black
                             focus:border-sky-500
                             sm:w-48
                         "
@@ -95,6 +95,7 @@ function LeadsFilter({
                             <option
                                 key={corretor.id}
                                 value={corretor.id}
+                                className=""
                             >
                                 {corretor.nome}
                             </option>

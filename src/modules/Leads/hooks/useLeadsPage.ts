@@ -157,7 +157,7 @@ export function useLeadsPage() {
         const result = await patchLeadCorretor(leadId, userId);
 
         if (!result) return;
-
+        fetchFilteredLeads(filters);
         showToast("Corretor alterado com sucesso", "success");
         setSendModal(null);
     }, [patchLeadCorretor, showToast]);
