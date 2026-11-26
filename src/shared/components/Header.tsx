@@ -37,22 +37,9 @@ export default function Header() {
 
   return (
     <header className="w-full bg-white border-b border-gray-200">
-      {/* Linha 1 */}
-      <section className="flex justify-between items-center px-8 h-16">
+      <section className="flex justify-between items-center px-5 h-16">
         <img className="max-h-15" src={logo} alt="Logo da Vasta Imoveis" />
 
-        <div className="flex flex-row items-center gap-10">
-          <NotificationDropdown />
-
-          <UserDropdown dropdownRef={dropdownRef} logout={logout} openDropdown={openDropdown} setOpenDropdown={setOpenDropdown} user={user} />
-
-        </div>
-
-
-      </section>
-
-      {/* Linha 2 */}
-      <section className="flex items-center justify-between px-8 border-t border-gray-100 h-12">
         <div className="flex gap-6 h-12 items-center">
           <NavLink to={"/home"} className={navItemClass}>
             Home
@@ -84,7 +71,12 @@ export default function Header() {
             </NavLink>
           </Can>
         </div>
+        <div className="flex flex-row items-center gap-10">
+          <NotificationDropdown />
 
+          <UserDropdown dropdownRef={dropdownRef} logout={logout} openDropdown={openDropdown} setOpenDropdown={setOpenDropdown} user={user} />
+
+        </div>
         <div className="relative">
           {visualUser &&
             <button type="button" onClick={() => setOpenDropdownVisual(true)} className="border rounded-lg p-1">

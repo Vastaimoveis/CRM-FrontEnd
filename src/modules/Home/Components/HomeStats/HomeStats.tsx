@@ -8,7 +8,6 @@ import { FollowUpStatus } from "@/shared/types/followUpTypes";
 export interface statItem {
     title: string;
     color: string;
-    description: string;
 }
 
 export default function HomeStats() {
@@ -22,31 +21,26 @@ export default function HomeStats() {
         [FollowUpStatus.ATRASADO]: {
             title: "Atrasados",
             color: "bg-red-500 text-white",
-            description: "Urgente"
         },
 
         [FollowUpStatus.PENDENTE]: {
             title: "Futuros",
             color: "bg-amber-400 text-slate-900",
-            description: "Ação pendente"
         },
 
         [FollowUpStatus.REAGENDADO]: {
             title: "Reagendados",
             color: "bg-slate-500 text-white",
-            description: "Ação reagendada"
         },
 
         [FollowUpStatus.CONCLUIDO]: {
             title: "Concluídos",
             color: "bg-emerald-600 text-white",
-            description: "Atendimento concluído"
         },
 
         [FollowUpStatus.CANCELADO]: {
             title: "",
             color: "",
-            description: ""
         }
     };
 
@@ -74,9 +68,8 @@ export default function HomeStats() {
     return (
         <section
             className="
-                grid grid-cols-1 gap-3
-                md:grid-cols-2
-                lg:grid-cols-5
+                flex flex-wrap justify-between
+                
             "
         >
             <HomeFollowToday />
@@ -86,7 +79,6 @@ export default function HomeStats() {
                     key={status}
                     title={countStyles[status].title}
                     value={getStatusCount(status)}
-                    description={countStyles[status].description}
                     variant={countStyles[status].color}
                 />
             ))}

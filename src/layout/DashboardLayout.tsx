@@ -9,7 +9,7 @@ export default function DashboardLayout({
     <div className="min-h-screen bg-gray-50">
       <Header />
 
-      <main className="p-8">
+      <main className="p-2">
         {children}
         
       </main>

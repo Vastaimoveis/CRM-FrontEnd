@@ -91,8 +91,11 @@ export default function HomeFollowBoard() {
     });
 
     return (
-        <section className="w-full">
-
+        <section className="w-full border-slate-200 ">
+            <div className="bg-white rounded-t-2xl p-5 border-b border-black/20">
+                <h1 className="text-xl">Follow Ups</h1>
+                <p className="text-sm">Próximos atendimentos e pendências</p>
+            </div>
             <FollowBoard
                 showFilters={false}
                 todayCount={todayCount}

@@ -62,12 +62,12 @@ export default function HomeMainPage() {
         <section
             className="
                 min-h-screen w-full
-                bg-slate-150
-                p-4 text-slate-900
-                sm:p-5 lg:p-1
+                bg-[#F8FAFC] rounded-2xl
+                 text-slate-900
+                 px-10
             "
         >
-            <div className="mx-auto flex max-w-[1600px] flex-col gap-2">
+            <div className="mx-auto flex max-w-[1600px] flex-col ">
 
                 {/* CABEÇALHO */}
 
@@ -83,12 +83,22 @@ export default function HomeMainPage() {
 
                 <section
                     className="
-                        flex gap-2
+                        flex flex-col
                         justify-between
                     "
                 >
-                    <div className="w-1/2">
-                        <HomeFollowBoard />
+                    <div className="flex gap-5 py-5">
+
+                        <div className="w-full shadow-md">
+                            <HomeFollowBoard />
+                        </div>
+
+
+                        <div className="flex w-150 flex-col gap-5 ">
+                            {countLeads && (
+                                <HomeFunnel data={countLeads} />
+                            )}
+                        </div>
                     </div>
 
                     <Can permission={PermissionName.LEAD_ASSIGN}>
@@ -97,12 +107,6 @@ export default function HomeMainPage() {
                             loading={loadingLeadsPorCorretor}
                         />
                     </Can>
-
-                    <div className="flex min-w-0 flex-col gap-5">
-                        {countLeads && (
-                            <HomeFunnel data={countLeads} />
-                        )}
-                    </div>
                 </section>
 
 

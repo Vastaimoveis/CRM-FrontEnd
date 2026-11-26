@@ -7,13 +7,12 @@ export default function HomeFollowToday() {
     return (
         <section className="
             flex items-center w-50 justify-between gap-4
-            rounded-xl border border-slate-200
-            bg-blue-200 
+            rounded-xl border border-[#E2E8F0] shadow-md
         ">
 
             <div className="flex items-center gap-4 p-5">
 
-                
+
 
                 <div className="min-w-0">
 
@@ -21,13 +20,10 @@ export default function HomeFollowToday() {
                         {todayCount}
                     </strong>
 
+                    <div className={`py-0.5 w-20  bg-blue-500 `}></div>
+
                     <p className="font-bold text-black">
-                        Follows-up de Hoje
-                    </p>
-
-
-                    <p className="mt-1 text-sm text-slate-950 font-semibold">
-                        Atendimentos de hoje
+                        Follow-up de hoje
                     </p>
 
 
@@ -36,7 +32,7 @@ export default function HomeFollowToday() {
 
             </div>
 
-           
+
 
         </section>
     );

@@ -27,8 +27,9 @@ export default function AlertaAtrasados({
                 px-5
                 py-5
                 sm: px - 7
-                w-3/5
-                place-self-end`}>
+                w-4/5
+                place-self-end
+                shadow-md`}>
             <div className={`
                 h - 12
                 w - 12

@@ -16,7 +16,7 @@ export default function HomeLeadsByBroker({
     );
 
     return (
-        <section className="min-w-0 rounded-xl bg-white p-5 shadow-sm">
+        <section className="min-w-0 rounded-xl bg-white p-5 shadow-md w-1/2">
             <div className="mb-5 flex items-center justify-between">
                 <div>
                     <h2 className="text-lg font-semibold text-slate-800">

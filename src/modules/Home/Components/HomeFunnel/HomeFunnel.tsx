@@ -37,11 +37,10 @@ export default function HomeFunnel({
 
     const hasData = data.total > 0;
 
-
     return (
         <section className="
             w-full rounded-xl border border-slate-200
-            bg-white p-5 shadow-sm
+            bg-white p-5 shadow-md
         ">
 
             {/* CABEÇALHO */}

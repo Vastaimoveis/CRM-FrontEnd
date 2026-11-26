@@ -73,7 +73,7 @@ export default function FollowBoard({
     return (
         <section className="
             min-w-0 overflow-hidden
-            rounded-xl border border-slate-200 bg-white
+             border border-slate-200 bg-white
         ">
 
             {/* Filtros */}

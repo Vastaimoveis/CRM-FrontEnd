@@ -5,8 +5,9 @@ import type { ReactNode } from "react";
 interface CanProps {
     permission: PermissionName;
     children: ReactNode;
+} 
 
-} export function Can({ permission, children }: CanProps) {
+export function Can({ permission, children }: CanProps) {
     const { hasPermission } = useRole();
     if (!hasPermission(permission)) {
         return null;

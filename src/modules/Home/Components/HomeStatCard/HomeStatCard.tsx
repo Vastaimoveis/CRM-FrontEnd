@@ -2,7 +2,6 @@
 interface Props {
     title: string;
     value: number | string;
-    description?: string;
 
     variant?: string;
 }
@@ -11,8 +10,7 @@ interface Props {
 export default function HomeStatCard({
     title,
     value,
-    description,
-    variant = "white"
+    variant = "bg-"
 }: Props) {
 
     return (
@@ -20,9 +18,8 @@ export default function HomeStatCard({
         <article
             className={`
                 flex w-50 items-center 
-                rounded-xl border border-white/70
-                p-5 shadow-sm
-                ${variant}
+                rounded-xl border border-[#E2E8F0]
+                p-5 shadow-md
             `}
         >
 
@@ -32,15 +29,11 @@ export default function HomeStatCard({
                     {value}
                 </strong>
 
+                <div className={`py-0.5 w-20 ${variant}`}></div>
+
                 <p className="font-bold text-black">
                     {title}
                 </p>
-
-                {description && (
-                    <p className="mt-1 text-sm text-slate-950 font-semibold">
-                        {description}
-                    </p>
-                )}
 
             </div>
 
