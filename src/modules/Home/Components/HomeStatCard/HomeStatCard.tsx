@@ -29,7 +29,7 @@ export default function HomeStatCard({
                     {value}
                 </strong>
 
-                <div className={`py-0.5 w-20 ${variant}`}></div>
+                <div className={`py-1 w-20 ${variant}`}></div>
 
                 <p className="font-bold text-black">
                     {title}
