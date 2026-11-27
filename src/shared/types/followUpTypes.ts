@@ -56,3 +56,7 @@ export interface FollowUpSummary {
     statusCounts: FollowUpStatusCount[];
     todayCount: number;
 }
+
+export interface CloneFollowUP {
+    id: string
+}

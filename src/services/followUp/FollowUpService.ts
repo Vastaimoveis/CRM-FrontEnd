@@ -7,6 +7,7 @@ import type {
     RescheduleFollowUpRequest,
     FollowUpStatusCount,
     FollowUpSummary,
+    CloneFollowUP,
 } from "@/shared/types/followUpTypes";
 
 import type { ApiResponse, PageResponse } from "@/shared/types/api";
@@ -126,6 +127,15 @@ export async function rescheduleFollowUp(
     return unwrapApiResponse(response.data);
 }
 
+export async function cloneFollowUp(
+    data: CloneFollowUP
+): Promise<FollowUp> {
+    const response = await api.post<ApiResponse<FollowUp>>(
+        `/follow-ups/${data.id}/clone`
+    )
+
+    return unwrapApiResponse(response.data);
+}
 
 // ======================================================
 // AGENDAR PRÓXIMO FOLLOW-UP

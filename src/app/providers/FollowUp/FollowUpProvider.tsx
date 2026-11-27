@@ -13,7 +13,8 @@ import type {
     FollowUp,
     CreateFollowUpRequest,
     RescheduleFollowUpRequest,
-    FollowUpStatusCount
+    FollowUpStatusCount,
+    CloneFollowUP
 } from "@/shared/types/followUpTypes";
 
 import {
@@ -27,7 +28,8 @@ import {
     getMyFilteredFollowUps,
     getAllFilteredFollowUps,
     cancelFollowUp,
-    getCurrentFollowUpSummary
+    getCurrentFollowUpSummary,
+    cloneFollowUp
 } from "@/services/followUp/FollowUpService";
 
 import type { PageResponse } from "@/shared/types/api";
@@ -98,6 +100,8 @@ interface FollowUpContextType {
     cancel: (id: string) => Promise<FollowUp>;
 
     refreshFollowUpData: () => Promise<void>;
+
+    followUpClone: (data: CloneFollowUP) => Promise<FollowUp>;
 
     clearError: () => void;
 }
@@ -305,34 +309,34 @@ export function FollowUpProvider({
     );
 
     const fetchStatusCounts = useCallback(
-    async (userId?: string): Promise<void> => {
+        async (userId?: string): Promise<void> => {
 
-        if (!user?.id) return;
+            if (!user?.id) return;
 
-        setStatusCountsLoaded(false);
+            setStatusCountsLoaded(false);
 
-        try {
+            try {
 
-            const response = await getCurrentFollowUpSummary(userId);
+                const response = await getCurrentFollowUpSummary(userId);
 
-            setStatusCounts(response.statusCounts ?? []);
-            setTodayCount(response.todayCount ?? 0);
+                setStatusCounts(response.statusCounts ?? []);
+                setTodayCount(response.todayCount ?? 0);
 
-            setStatusCountsLoaded(true);
+                setStatusCountsLoaded(true);
 
-        } catch (err) {
+            } catch (err) {
 
-            console.error("Erro ao buscar indicadores:", err);
+                console.error("Erro ao buscar indicadores:", err);
 
-            setStatusCounts([]);
-            setTodayCount(0);
+                setStatusCounts([]);
+                setTodayCount(0);
 
-            setStatusCountsLoaded(true);
-        }
+                setStatusCountsLoaded(true);
+            }
 
-    },
-    [user?.id]
-);
+        },
+        [user?.id]
+    );
 
     const create = useCallback(
         async (
@@ -430,8 +434,19 @@ export function FollowUpProvider({
                 throw err;
             }
         },
-        []
+        [scheduleNextFollowUp]
     );
+
+    const followUpClone = useCallback(async (data: CloneFollowUP) => {
+        setError(null)
+
+        try {
+            return await cloneFollowUp(data);
+        } catch (err) {
+            setError(getErrorMessage(err, "Erro ao clonar Follow UP"))
+            throw err;
+        }
+    }, [cloneFollowUp])
 
     const cancel = useCallback(async (id: string): Promise<FollowUp> => {
         setError(null);
@@ -481,6 +496,7 @@ export function FollowUpProvider({
         create,
         complete,
         reschedule,
+        followUpClone,
         scheduleNext,
         refreshFollowUpData,
 
@@ -509,6 +525,7 @@ export function FollowUpProvider({
         create,
         complete,
         reschedule,
+        followUpClone,
         scheduleNext,
         refreshFollowUpData,
         clearError
