@@ -160,9 +160,9 @@ export function useLeadsPage() {
         try {
             const result = await patchLeadCorretor(leadId, userId);
             if (!result) return;
-            console.log(leadId)
             const clonedFollowUp = await followUpClone({id: leadId});
             if(!clonedFollowUp) return;
+
             showToast("Corretor alterado com sucesso", "success");
             setSendModal(null);
         } catch (e) {

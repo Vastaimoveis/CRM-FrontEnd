@@ -97,7 +97,8 @@ interface FollowUpContextType {
         id: string,
         data: CreateFollowUpRequest
     ) => Promise<FollowUp>;
-    cancel: (id: string) => Promise<FollowUp>;
+
+    cancel: (leadId: string) => Promise<void>;
 
     refreshFollowUpData: () => Promise<void>;
 
@@ -448,11 +449,12 @@ export function FollowUpProvider({
         }
     }, [cloneFollowUp])
 
-    const cancel = useCallback(async (id: string): Promise<FollowUp> => {
+    const cancel = useCallback(async (leadId: string): Promise<void> => {
         setError(null);
 
         try {
-            return await cancelFollowUp(id);
+            await cancelFollowUp(leadId);
+
         } catch (error) {
             setError("Não foi possível cancelar o ciclo de Follow-ups.");
             throw error;

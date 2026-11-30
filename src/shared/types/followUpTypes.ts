@@ -9,10 +9,10 @@ export enum FollowUpStatus {
 }
 
 export interface LeadSummary {
-        Id: String,
-        nome: String,
-        telefone: String,
-        userId: String,
+        Id: string,
+        nome: string,
+        telefone: string,
+        userId: string,
         status: LeadStatus
 }
 

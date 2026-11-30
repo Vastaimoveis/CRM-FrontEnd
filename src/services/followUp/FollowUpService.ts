@@ -313,14 +313,12 @@ export async function getAllFilteredFollowUps(
 }
 
 export async function cancelFollowUp(
-    id: string
-): Promise<FollowUp> {
+    leadId: string
+): Promise<void> {
 
-    const response = await api.post<ApiResponse<FollowUp>>(
-        `/follow-ups/${id}/cancel`
+    await api.delete<ApiResponse<null>>(
+        `/follow-ups/${leadId}/cancel`
     );
-
-    return unwrapApiResponse(response.data);
 }
 
 

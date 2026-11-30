@@ -7,7 +7,10 @@ import type { FollowUp } from "@/shared/types/followUpTypes";
 import type {
     FollowModalMode,
     FollowModalData
-} from "../components/followBoard/followCreateModal/FollowCreateModal";
+} from "../components/followBoard/followModal/FollowModal";
+import { useLeadNotes } from "@/app/providers/LeadNote/LeadNoteProvider";
+import { useLeads } from "@/app/providers/Lead/LeadProvider";
+import { LeadStatus } from "@/shared/types/LeadType";
 
 interface ActiveFollowModal {
     followUp: FollowUp;
@@ -27,6 +30,10 @@ export function useFollowModal({
         reschedule,
         cancel
     } = useFollowUp();
+
+    const { createNewLeadNote } = useLeadNotes();
+
+    const { patchLeadStatus } = useLeads();
 
     const [activeModal, setActiveModal] =
         useState<ActiveFollowModal | null>(null);
@@ -69,6 +76,31 @@ export function useFollowModal({
 
         },
         []
+    );
+
+    const handleCancel = useCallback(
+        async (followUp: FollowUp, observacao: string) => {
+
+            const leadId = followUp.lead.Id;
+
+            await cancel(leadId);
+
+            await createNewLeadNote({
+                leadId,
+                note: observacao.trim() || "Lead cancelado"
+            });
+
+            await patchLeadStatus(
+                leadId,
+                LeadStatus.ENCERRADO
+            );
+
+        },
+        [
+            cancel,
+            createNewLeadNote,
+            patchLeadStatus
+        ]
     );
 
     // FECHAMENTO
@@ -126,7 +158,7 @@ export function useFollowModal({
 
 
                     case "cancel": {
-                        await cancel(followUp.id);
+                        await handleCancel(followUp, data.observacao);
                         break;
                     }
                 }
@@ -146,6 +178,8 @@ export function useFollowModal({
             activeModal,
             modalLoading,
             scheduleNext,
+            reschedule,
+            handleCancel,
             onSuccess
         ]
     );
