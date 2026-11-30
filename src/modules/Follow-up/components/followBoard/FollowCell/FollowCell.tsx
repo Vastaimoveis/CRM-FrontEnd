@@ -11,7 +11,6 @@ interface Props {
     followUp: FollowUp;
     showFilters: boolean;
 
-
     onReschedule: (followUp: FollowUp) => void;
     onCancel: (followUp: FollowUp) => void;
     onScheduleNext: (followUp: FollowUp) => void;

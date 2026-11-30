@@ -5,7 +5,7 @@ import { useAuth } from "@/app/providers/Auth/AuthProvider";
 
 import FollowBoard from "@/modules/Follow-up/components/followBoard/followBoard";
 
-import FollowModal from "@/modules/Follow-up/components/followBoard/followCreateModal/FollowCreateModal";
+import FollowModal from "@/modules/Follow-up/components/followBoard/followModal/FollowModal";
 
 import { useFollowModal } from "@/modules/Follow-up/hooks/useFollowModal";
 

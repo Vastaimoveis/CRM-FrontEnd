@@ -8,6 +8,7 @@ import { LeadStatus, type Lead } from "@/shared/types/LeadType";
 import { useCallback, useEffect, useState } from "react";
 import { useDebounce } from "./useLeadDebounce";
 import { SYSTEM_ROLES } from "@/services/roles/roleTypes";
+import { useFollowUp } from "@/app/providers/FollowUp/FollowUpProvider";
 
 export function useLeadsPage() {
     const {
@@ -21,6 +22,8 @@ export function useLeadsPage() {
         handleEdit,
         totalPages,
     } = useLeads();
+
+    const {followUpClone} = useFollowUp();
 
     const [previewType, setPreviewType] = useState<"export" | "import" | null>(null);
     const { showToast } = useToast();
@@ -154,11 +157,17 @@ export function useLeadsPage() {
         leadId: string,
         userId: string
     ) => {
+        try {
+            const result = await patchLeadCorretor(leadId, userId);
+            if (!result) return;
+            const clonedFollowUp = await followUpClone({id: leadId});
+            if(!clonedFollowUp) return;
 
-        const result = await patchLeadCorretor(leadId, userId);
-        if (!result) return;
-        showToast("Corretor alterado com sucesso", "success");
-        setSendModal(null);
+            showToast("Corretor alterado com sucesso", "success");
+            setSendModal(null);
+        } catch (e) {
+            
+        }
     }, [patchLeadCorretor, showToast]);
 
     const openSendModal = useCallback((lead: Lead) => {

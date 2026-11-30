@@ -19,7 +19,7 @@ import { useDebounce } from "../../hooks/useDebounce";
 import { SYSTEM_ROLES } from "@/services/roles/roleTypes";
 
 import { useFollowModal } from "../../hooks/useFollowModal";
-import FollowModal from "../followBoard/followCreateModal/FollowCreateModal";
+import FollowModal from "../followBoard/followModal/FollowModal";
 
 import {
     buildFollowUpTabFilters,
