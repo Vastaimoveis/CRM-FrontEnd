@@ -54,6 +54,11 @@ export default function FollowMainPage() {
         loadCorretores
     } = useUsers();
 
+    type SortDirection = "asc" | "desc" | null;
+
+    const [sortDirection, setSortDirection] =
+        useState<SortDirection>(null);
+
     const isManager =
         user?.role.name === SYSTEM_ROLES.ADMIN ||
         user?.role.name === SYSTEM_ROLES.GERENTE;
@@ -119,7 +124,10 @@ export default function FollowMainPage() {
 
         const requestFilters: FollowUpFilters = {
             ...filters,
-            search: debouncedSearch
+            search: debouncedSearch,
+            sort: sortDirection
+                ? `followUpAtual,${sortDirection}`
+                : undefined
         };
 
         if (isManager) {
@@ -152,6 +160,7 @@ export default function FollowMainPage() {
         filters,
         debouncedSearch,
         currentPage,
+        sortDirection,
         fetchMyFilteredFollowUps,
         fetchAllFilteredFollowUps
     ]);
@@ -227,16 +236,26 @@ export default function FollowMainPage() {
 
     const handleSuccess = useCallback(async () => {
 
-    await Promise.all([
-        refreshFollowUps(),
-        fetchStatusCounts(filters.userId ?? undefined)
-    ]);
+        await Promise.all([
+            refreshFollowUps(),
+            fetchStatusCounts(filters.userId ?? undefined)
+        ]);
 
     }, [
         refreshFollowUps,
         fetchStatusCounts,
         filters.userId
     ]);
+
+    const handleSortChange = useCallback(() => {
+        setSortDirection(current => {
+            if (current === null) return "asc";
+            if (current === "asc") return "desc";
+            return null;
+        });
+
+        setCurrentPage(0);
+    }, []);
 
     const {
         activeModal,
@@ -292,6 +311,9 @@ export default function FollowMainPage() {
                     totalElements={totalElements}
 
                     onPageChange={handlePageChange}
+
+                    sortDirection={sortDirection}
+                    onSortChange={handleSortChange}
                 />
 
                 <aside className="flex min-w-0 flex-col gap-5">

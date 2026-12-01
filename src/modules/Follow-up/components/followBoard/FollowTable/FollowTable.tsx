@@ -1,5 +1,11 @@
 
-import { ArrowUpRight, Info } from "lucide-react";
+import {
+    ArrowUpRight,
+    ArrowUp,
+    ArrowDown,
+    ArrowUpDown,
+} from "lucide-react";
+
 import { useNavigate } from "react-router-dom";
 
 import FollowCell from "../FollowCell/FollowCell";
@@ -9,12 +15,16 @@ import type {
     FollowUpStatus
 } from "@/shared/types/followUpTypes";
 
+type SortDirection = "asc" | "desc" | null;
+
 interface Props {
     followUps: FollowUp[];
     showFilters: boolean;
     statusStyles: Record<FollowUpStatus, string>;
-
     loading: boolean;
+
+    sortDirection: SortDirection;
+    onSortChange: () => void;
 
     onScheduleNext: (followUp: FollowUp) => void;
     onReschedule: (followUp: FollowUp) => void;
@@ -24,6 +34,8 @@ interface Props {
 export default function FollowTable({
     followUps,
     showFilters,
+    sortDirection,
+    onSortChange,
     onScheduleNext,
     onReschedule,
     onCancel
@@ -58,12 +70,54 @@ export default function FollowTable({
 
                         {showFilters && (
                             <>
-                        <th className="px-3 py-5 font-medium">
-                            <span className="inline-flex items-center gap-1">
-                                Follow-up
-                                <Info size={14} className="text-slate-400" />
-                            </span>
-                        </th>
+                                <th
+                                    className="px-3 py-5 font-medium"
+                                    aria-sort={
+                                        sortDirection === "asc"
+                                            ? "ascending"
+                                            : sortDirection === "desc"
+                                                ? "descending"
+                                                : "none"
+                                    }
+                                >
+                                    <button
+                                        type="button"
+                                        onClick={onSortChange}
+                                        className="
+                                            inline-flex items-center gap-2
+                                            whitespace-nowrap
+                                            transition-colors
+                                            hover:text-sky-700
+                                        "
+                                        title={
+                                            sortDirection === "asc"
+                                                ? "Ordenação crescente"
+                                                : sortDirection === "desc"
+                                                    ? "Ordenação decrescente"
+                                                    : "Ordenação padrão"
+                                        }
+                                    >
+                                        Follow-up
+
+                                        {sortDirection === "asc" ? (
+                                            <ArrowUp
+                                                size={15}
+                                                className="text-sky-600"
+                                            />
+                                        ) : sortDirection === "desc" ? (
+                                            <ArrowDown
+                                                size={15}
+                                                className="text-sky-600"
+                                            />
+                                        ) : (
+                                            <ArrowUpDown
+                                                size={15}
+                                                className="text-slate-400"
+                                            />
+                                        )}
+                                    </button>
+
+                                </th>
 
                                 <th className="px-3 py-5 font-medium">
                                     Último contato

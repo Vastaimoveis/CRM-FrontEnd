@@ -19,4 +19,6 @@ export type FollowUpFilters = {
     userId?: string | null;
     startDate?: string | null;
     endDate?: string | null;
+
+    sort?: "followUpAtual,asc" | "followUpAtual,desc";
 };

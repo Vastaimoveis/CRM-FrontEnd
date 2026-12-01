@@ -263,6 +263,10 @@ function buildFollowUpParams(
             endDate: filters.endDate
         }),
 
+        ...(filters.sort && {
+            sort: filters.sort
+        }),
+
         page,
         size
     };

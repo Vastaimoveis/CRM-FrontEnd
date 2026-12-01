@@ -152,7 +152,6 @@ export function FollowUpProvider({
     const { user } = useAuth();
 
     // Controle compartilhado por todas as buscas paginadas.
-    const isPageRequestInProgress = useRef(false);
 
     const clearError = useCallback(() => {
         setError(null);
@@ -177,35 +176,39 @@ export function FollowUpProvider({
 
     // Executa qualquer consulta paginada e ignora respostas antigas.
 
+    const pageRequestId = useRef(0);
+
     const runPageRequest = useCallback(
         async (
             request: () => Promise<PageResponse<FollowUp>>,
             fallbackMessage: string
         ): Promise<void> => {
 
-            // Impede uma nova chamada enquanto outra estiver executando.
-            if (isPageRequestInProgress.current) return;
-
-            isPageRequestInProgress.current = true;
+            const requestId = ++pageRequestId.current;
 
             setLoading(true);
             setError(null);
 
             try {
-
                 const response = await request();
 
-                updateFollowUpsPage(response);
+                if (requestId === pageRequestId.current) {
+                    updateFollowUpsPage(response);
+                }
 
             } catch (err) {
 
-                setError(getErrorMessage(err, fallbackMessage));
+                if (requestId === pageRequestId.current) {
+                    setError(
+                        getErrorMessage(err, fallbackMessage)
+                    );
+                }
 
             } finally {
 
-                isPageRequestInProgress.current = false;
-                setLoading(false);
-
+                if (requestId === pageRequestId.current) {
+                    setLoading(false);
+                }
             }
         },
         [updateFollowUpsPage]

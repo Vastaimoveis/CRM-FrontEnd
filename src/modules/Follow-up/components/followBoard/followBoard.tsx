@@ -39,6 +39,8 @@ interface Props {
     loading: boolean;
 
     onPageChange: (page: number) => void;
+    sortDirection: "asc" | "desc" | null;
+    onSortChange: () => void;
 }
 
 export default function FollowBoard({
@@ -58,7 +60,9 @@ export default function FollowBoard({
     loading,
     onPageChange,
     onReschedule,
-    onCancel
+    onCancel,
+    onSortChange,
+    sortDirection
 }: Props) {
 
     const statusStyles: Record<FollowUpStatus, string> = {
@@ -68,7 +72,9 @@ export default function FollowBoard({
         CONCLUIDO: "bg-emerald-600 text-white",
         CANCELADO: "bg-black text-white"
     };
-    
+
+
+
 
     return (
         <section className="
@@ -101,6 +107,8 @@ export default function FollowBoard({
                         onReschedule={onReschedule}
                         onCancel={onCancel}
                         loading={loading}
+                        sortDirection={sortDirection}
+                        onSortChange={onSortChange}
                     />
                 ) : (
                     <div className="
