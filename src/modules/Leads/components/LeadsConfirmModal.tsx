@@ -29,9 +29,18 @@ export default function LeadsConfirmModal({
     };
 
     return (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
-            <div className="bg-white rounded-lg p-6 w-full max-w-md">
-
+        <div className="
+    fixed inset-0 z-50
+    flex items-center justify-center
+    overflow-y-auto p-3 sm:p-5
+    bg-black/50
+">
+            <div className="
+        w-full max-w-md max-h-[90dvh]
+        overflow-y-auto rounded-xl
+        bg-white p-4 shadow-xl
+        sm:p-6
+    ">
                 <h2 className="text-lg font-semibold mb-2">
                     {title}
                 </h2>
@@ -62,7 +71,10 @@ export default function LeadsConfirmModal({
                     </div>
                 )}
 
-                <div className="flex justify-end gap-2">
+                <div className="
+    flex flex-col-reverse gap-2
+    sm:flex-row sm:justify-end
+">
                     <button
                         onClick={onCancel}
                         className="px-4 py-2 border rounded"

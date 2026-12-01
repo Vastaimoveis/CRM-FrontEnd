@@ -39,16 +39,17 @@ export default function HomeFunnel({
 
     return (
         <section className="
-            w-full rounded-xl border border-slate-200
-            bg-white p-5 shadow-md
-        ">
+    w-full min-w-0 rounded-xl border border-slate-200
+    bg-white p-4 shadow-md
+    sm:p-5
+">
 
             {/* CABEÇALHO */}
 
             <header className="
-                mb-6 flex items-center
-                justify-between gap-3
-            ">
+    mb-6 flex flex-wrap items-center
+    justify-between gap-3
+">
 
                 <div className="flex items-center gap-2">
 
@@ -98,10 +99,12 @@ export default function HomeFunnel({
                             <div
                                 key={item.status}
                                 className="
-                        grid
-                        grid-cols-[minmax(95px,120px)_minmax(0,1fr)_32px]
-                        items-center gap-3
-                    "
+    grid
+    grid-cols-[minmax(80px,110px)_minmax(0,1fr)_28px]
+    items-center gap-2
+    sm:grid-cols-[minmax(95px,120px)_minmax(0,1fr)_32px]
+    sm:gap-3
+"
                             >
                                 <div className="flex items-center gap-2">
                                     <span

@@ -1,19 +1,29 @@
+import { useEffect, useMemo, useState } from "react";
+import { Eye, EyeOff, UserPlus } from "lucide-react";
+
 import { RegioesEnum } from "@/shared/types/UserTypes";
-import { UserTable } from "../components/CorretoresTable";
-import { useEffect, useState } from "react";
 import { useHooksCorretores } from "../hooks/useHooksCorretores";
+
 import { validatePhone } from "@/shared/utils/validatePhone";
+import capitalizeWords from "@/shared/utils/capitalizeWords";
+
 import { useToast } from "@/app/providers/Toast/ToastProvider";
 import { useUsers } from "@/app/providers/User/UserProvider";
-import { Eye, EyeOff } from "lucide-react";
-import capitalizeWords from "@/shared/utils/capitalizeWords";
 import { useRole } from "@/app/providers/Role/RoleProvider";
+
 import { SYSTEM_ROLES } from "@/services/roles/roleTypes";
+import { PermissionName } from "@/services/permission/permissionTypes";
+import { Can } from "@/shared/components/Can";
+
+import { UserTable } from "../components/CorretoresTable";
 
 export default function CorretoresPage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+
     const { showToast } = useToast();
     const { roles, loadRoles } = useRole();
+
     const {
         form,
         setForm,
@@ -22,203 +32,400 @@ export default function CorretoresPage() {
         resetForm,
         setLoading
     } = useHooksCorretores();
+
     const { users, CreateUser, fetchUsers } = useUsers();
 
-    const [showPassword, setShowPassword] = useState(false);
+    const corretorRole = useMemo(
+        () => roles.find(role => role.name === SYSTEM_ROLES.CORRETOR),
+        [roles]
+    );
+
     useEffect(() => {
-        fetchUsers();
-        loadRoles();
-    }, [])
+        void fetchUsers();
+        void loadRoles();
+    }, [fetchUsers, loadRoles]);
+
+    useEffect(() => {
+        if (!corretorRole) return;
+
+        setForm(prev => ({
+            ...prev,
+            role: corretorRole.id
+        }));
+    }, [corretorRole, setForm]);
 
     function handleClose() {
+        if (loading) return;
+
         setIsModalOpen(false);
+        setShowPassword(false);
         resetForm();
     }
 
-    async function handleSubmit(e: React.FormEvent) {
+    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
+
+        if (!validatePhone(form.telefone)) {
+            showToast("Telefone inválido", "error");
+            return;
+        }
+
+        if (!corretorRole) {
+            showToast("Cargo de corretor não encontrado", "error");
+            return;
+        }
+
         setLoading(true);
 
         try {
-            if (!validatePhone(form.telefone)) {
-                showToast("Telefone inválido", "error");
-                return;
-            }
+            const userData = {
+                ...form,
+                nome: capitalizeWords(form.nome.trim()),
+                role: corretorRole.id,
+                regiao: form.regiao || RegioesEnum.CURITIBA
+            };
 
-            setForm(prev => ({
-                ...prev,
-                nome: capitalizeWords(prev.nome)
-            }))
-            await CreateUser(form);
+            await CreateUser(userData);
+
+            await fetchUsers();
+
             resetForm();
             setIsModalOpen(false);
-            showToast("User criado com sucesso", "success");
+            setShowPassword(false);
+
+            showToast("Corretor criado com sucesso", "success");
         } catch {
-            showToast("Erro ao criar user", "error");
+            showToast("Erro ao criar corretor", "error");
         } finally {
             setLoading(false);
         }
     }
 
-    useEffect(() => {
-        if (!roles.length)
-            return;
-        const corretorRole = roles.find(role =>
-            role.name === SYSTEM_ROLES.CORRETOR);
-        if (corretorRole && !form.role) {
-            setForm(prev =>
-            ({
-                ...prev,
-                role: corretorRole.id
-            }));
-        }
-    },
-        [roles, form.role]);
-
     return (
-        <>
-            <div className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                    <h1 className="text-2xl font-semibold">
-                        Lista de Usuários
-                    </h1>
+        <Can permission={PermissionName.USER_VIEW}>
+            <main className="
+                min-h-screen w-full
+                bg-[#F8FAFC] text-slate-900
+                px-4 py-5
+                sm:px-6 sm:py-7
+                lg:px-8
+            ">
+                <div className="mx-auto max-w-[1600px] space-y-6">
 
-                    <button
-                        onClick={() => setIsModalOpen(true)}
-                        className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                    {/* CABEÇALHO */}
+                    <header className="
+                        flex flex-col gap-4
+                        sm:flex-row sm:items-center
+                        sm:justify-between
+                    ">
+                        <div>
+                            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                                Corretores
+                            </h1>
+
+                            <p className="mt-1 text-sm text-slate-500">
+                                Gerencie os usuários e a equipe comercial.
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() => setIsModalOpen(true)}
+                            className="
+                                inline-flex w-full items-center
+                                justify-center gap-2
+                                rounded-lg bg-blue-600
+                                px-4 py-2.5 text-sm font-semibold
+                                text-white shadow-sm
+                                transition hover:bg-blue-700
+                                sm:w-auto
+                            "
+                        >
+                            <UserPlus size={17} />
+                            Novo corretor
+                        </button>
+                    </header>
+
+                    {/* LISTAGEM */}
+                    <section className="
+                        overflow-hidden rounded-xl
+                        border border-slate-200
+                        bg-white shadow-sm
+                    ">
+                        <div className="
+                            flex items-center justify-between
+                            border-b border-slate-100
+                            px-4 py-4 sm:px-5
+                        ">
+                            <div>
+                                <h2 className="font-semibold text-slate-800">
+                                    Equipe de corretores
+                                </h2>
+
+                                <p className="mt-1 text-xs text-slate-500">
+                                    {users?.length ?? 0} usuário(s) cadastrado(s)
+                                </p>
+                            </div>
+                        </div>
+
+                        {users == null || users.length === 0 ? (
+                            <div className="px-4 py-12 text-center">
+                                <p className="text-sm text-slate-500">
+                                    Nenhum corretor encontrado.
+                                </p>
+                            </div>
+                        ) : (
+                            <UserTable users={users} />
+                        )}
+                    </section>
+                </div>
+
+                {/* MODAL DE CADASTRO */}
+                {isModalOpen && (
+                    <div
+                        className="
+                            fixed inset-0 z-50
+                            flex items-center justify-center
+                            overflow-y-auto
+                            bg-black/50 p-3
+                            sm:p-5
+                        "
+                        onClick={handleClose}
                     >
-                        Novo Corretor
-                    </button>
-                </div>
-
-                {users == null ? (
-                    <p>Nenhum corretor encontrado</p>
-                ) : (
-                    <UserTable users={users} />
-                )}
-            </div>
-
-            {isModalOpen && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-xl p-6 w-full max-w-md shadow-lg">
-                        <h2 className="text-xl font-semibold mb-4">
-                            Novo Corretor
-                        </h2>
-
-                        <form onSubmit={handleSubmit} className="space-y-4 flex flex-col">
-
-                            <input
-                                type="text"
-                                name="nome"
-                                placeholder="Nome"
-                                value={form.nome}
-                                onChange={handleChange}
-                                required
-                                className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-black"
-                            />
-
-                            <input
-                                type="tel"
-                                name="telefone"
-                                placeholder="Telefone"
-                                value={form.telefone}
-                                onChange={handleChange}
-                                required
-                                className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-black"
-                            />
-
-                            <input
-                                type="email"
-                                name="email"
-                                placeholder="Email"
-                                value={form.email}
-                                onChange={handleChange}
-
-                                className="border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-black"
-                            />
-
-                            <div className="relative">
-                                <input
-                                    type={showPassword ? "text" : "password"}
-                                    name="password"
-                                    placeholder="Senha"
-                                    value={form.password}
-                                    onChange={handleChange}
-                                    className="w-full border rounded-lg px-4 py-2 pr-10 focus:outline-none focus:ring-2 focus:ring-black"
-                                />
-
-                                <button
-                                    type="button"
-                                    onClick={() => setShowPassword((prev) => !prev)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-black"
+                        <section
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="new-broker-title"
+                            onClick={e => e.stopPropagation()}
+                            className="
+                                my-auto flex w-full max-w-md
+                                max-h-[calc(100dvh-24px)]
+                                flex-col overflow-hidden
+                                rounded-2xl bg-white
+                                shadow-2xl
+                            "
+                        >
+                            <header className="
+                                border-b border-slate-100
+                                px-5 py-4 sm:px-6
+                            ">
+                                <h2
+                                    id="new-broker-title"
+                                    className="text-lg font-semibold text-slate-900"
                                 >
-                                    {showPassword ? (
-                                        <EyeOff size={18} />
-                                    ) : (
-                                        <Eye size={18} />
-                                    )}
-                                </button>
-                            </div>
+                                    Novo corretor
+                                </h2>
 
+                                <p className="mt-1 text-sm text-slate-500">
+                                    Preencha os dados para cadastrar um novo usuário.
+                                </p>
+                            </header>
 
-                            <div>
-                                <label className="block text-sm font-medium mb-1">
-                                    Região
-                                </label>
-                                <select
-                                    name="regiao"
-                                    value={form.regiao}
-                                    defaultValue={RegioesEnum.CURITIBA}
-                                    className="w-full border rounded-lg px-3 py-2">
+                            <form
+                                onSubmit={handleSubmit}
+                                className="flex min-h-0 flex-1 flex-col"
+                            >
+                                <div className="
+                                    flex-1 space-y-4
+                                    overflow-y-auto px-5 py-5
+                                    sm:px-6
+                                ">
+                                    {/* NOME */}
+                                    <div>
+                                        <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                                            Nome completo
+                                        </label>
 
-                                    <option key={RegioesEnum.CURITIBA} value={RegioesEnum.CURITIBA}>{RegioesEnum.CURITIBA}</option>
+                                        <input
+                                            type="text"
+                                            name="nome"
+                                            placeholder="Nome do corretor"
+                                            value={form.nome}
+                                            onChange={handleChange}
+                                            required
+                                            className="
+                                                w-full rounded-lg border
+                                                border-slate-300 px-3 py-2.5
+                                                text-sm outline-none
+                                                transition
+                                                focus:border-slate-900
+                                                focus:ring-2 focus:ring-slate-900/10
+                                            "
+                                        />
+                                    </div>
 
-                                </select>
-                            </div>
+                                    {/* TELEFONE */}
+                                    <div>
+                                        <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                                            Telefone
+                                        </label>
 
-                            <div>
-                                <label className="block text-sm font-medium mb-1">
-                                    Cargo
-                                </label>
-                                <select value={form.role}
-                                    onChange={(e) => setForm(prev =>
-                                    ({
-                                        ...prev,
-                                        role: e.target.value
-                                    })
-                                    )}
-                                    className="w-full border rounded-lg px-3 py-2" >
-                                    {roles.map(role => (
-                                        <option key={role.id}
-                                            value={role.id}>
-                                            {role.name}
-                                        </option>)
-                                    )}
-                                </select>
-                            </div>
+                                        <input
+                                            type="tel"
+                                            name="telefone"
+                                            placeholder="(00) 00000-0000"
+                                            value={form.telefone}
+                                            onChange={handleChange}
+                                            required
+                                            className="
+                                                w-full rounded-lg border
+                                                border-slate-300 px-3 py-2.5
+                                                text-sm outline-none
+                                                transition
+                                                focus:border-slate-900
+                                                focus:ring-2 focus:ring-slate-900/10
+                                            "
+                                        />
+                                    </div>
 
+                                    {/* EMAIL */}
+                                    <div>
+                                        <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                                            E-mail
+                                        </label>
 
-                            <div className="flex justify-end gap-2 pt-4">
-                                <button
-                                    type="button"
-                                    onClick={() => handleClose()}
-                                    className="px-4 py-2 border rounded-lg"
-                                >
-                                    Cancelar
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={loading}
-                                    className="px-5 py-2 bg-black text-white rounded-lg hover:opacity-80 transition disabled:opacity-50"
-                                >
-                                    {loading ? "Salvando..." : "Salvar"}
-                                </button>
-                            </div>
+                                        <input
+                                            type="email"
+                                            name="email"
+                                            placeholder="email@exemplo.com"
+                                            value={form.email}
+                                            onChange={handleChange}
+                                            className="
+                                                w-full rounded-lg border
+                                                border-slate-300 px-3 py-2.5
+                                                text-sm outline-none
+                                                transition
+                                                focus:border-slate-900
+                                                focus:ring-2 focus:ring-slate-900/10
+                                            "
+                                        />
+                                    </div>
 
-                        </form>
+                                    {/* SENHA */}
+                                    <div>
+                                        <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                                            Senha
+                                        </label>
+
+                                        <div className="relative">
+                                            <input
+                                                type={showPassword ? "text" : "password"}
+                                                name="password"
+                                                placeholder="Digite uma senha"
+                                                value={form.password}
+                                                onChange={handleChange}
+                                                className="
+                                                    w-full rounded-lg border
+                                                    border-slate-300 px-3 py-2.5 pr-11
+                                                    text-sm outline-none
+                                                    transition
+                                                    focus:border-slate-900
+                                                    focus:ring-2 focus:ring-slate-900/10
+                                                "
+                                            />
+
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowPassword(prev => !prev)}
+                                                className="
+                                                    absolute right-3 top-1/2
+                                                    -translate-y-1/2
+                                                    text-slate-400
+                                                    transition hover:text-slate-700
+                                                "
+                                                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                                            >
+                                                {showPassword ? (
+                                                    <EyeOff size={18} />
+                                                ) : (
+                                                    <Eye size={18} />
+                                                )}
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* CARGO FIXO */}
+                                    <div>
+                                        <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                                            Cargo
+                                        </label>
+
+                                        <div className="
+                                            rounded-lg border border-slate-200
+                                            bg-slate-50 px-3 py-2.5
+                                            text-sm text-slate-600
+                                        ">
+                                            Corretor
+                                        </div>
+                                    </div>
+
+                                    {/* REGIÃO */}
+                                    <div>
+                                        <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                                            Região
+                                        </label>
+
+                                        <select
+                                            name="regiao"
+                                            value={form.regiao}
+                                            className="
+                                                w-full rounded-lg border
+                                                border-slate-300 bg-white
+                                                px-3 py-2.5 text-sm
+                                                outline-none transition
+                                                focus:border-slate-900
+                                                focus:ring-2 focus:ring-slate-900/10
+                                            "
+                                        >
+                                            <option value={RegioesEnum.CURITIBA}>
+                                                Curitiba
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                {/* AÇÕES */}
+                                <footer className="
+                                    flex flex-col-reverse gap-2
+                                    border-t border-slate-100
+                                    px-5 py-4
+                                    sm:flex-row sm:justify-end sm:px-6
+                                ">
+                                    <button
+                                        type="button"
+                                        onClick={handleClose}
+                                        disabled={loading}
+                                        className="
+                                            rounded-lg border border-slate-300
+                                            px-4 py-2.5 text-sm font-medium
+                                            text-slate-700 transition
+                                            hover:bg-slate-50
+                                            disabled:opacity-50
+                                        "
+                                    >
+                                        Cancelar
+                                    </button>
+
+                                    <button
+                                        type="submit"
+                                        disabled={loading || !corretorRole}
+                                        className="
+                                            rounded-lg bg-slate-900
+                                            px-5 py-2.5 text-sm font-semibold
+                                            text-white transition
+                                            hover:bg-slate-800
+                                            disabled:cursor-not-allowed
+                                            disabled:opacity-50
+                                        "
+                                    >
+                                        {loading ? "Salvando..." : "Cadastrar corretor"}
+                                    </button>
+                                </footer>
+                            </form>
+                        </section>
                     </div>
-                </div>
-            )}
-        </>
+                )}
+            </main>
+        </Can>
     );
 }

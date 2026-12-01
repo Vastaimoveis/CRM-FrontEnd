@@ -83,124 +83,155 @@ export default function Leads() {
         });
     };
 
-    if (!hasPermission(PermissionName.LEAD_VIEW)) {
-        return (
-            <div className="bg-white p-6 rounded-xl shadow-sm">
-                <h1 className="text-xl font-semibold text-red-600">
-                    Acesso negado
-                </h1>
-                <p className="text-gray-500 mt-2">
-                    Você não possui permissão para visualizar os leads.
-                </p>
-            </div>
-        );
-    }
-
     useEffect(() => {
         if (!canFilterByCorretor) return;
 
         void loadCorretores();
     }, [canFilterByCorretor, loadCorretores]);
 
-    return (
-        <div className="bg-white p-6 rounded-xl shadow-sm">
-            <div className="flex flex-col gap-4 mb-6">
-                <div className="flex items-center justify-between">
-                    <h1 className="text-xl font-semibold">Leads</h1>
-
-                    <div className="text-sm text-gray-500">
-                        {leads.length} resultado(s)
-                    </div>
-                </div>
-                <div className="flex justify-between">
-                    <LeadsFilter
-                        status={filters.status ?? ""}
-                        search={searchInput ?? ""}
-                        userId={filters.userId ?? null}
-                        corretores={corretores}
-                        canFilterByCorretor={canFilterByCorretor}
-                        onStatusChange={handleStatusChanges}
-                        onSearchChange={handleSearchChanges}
-                        onUserChange={handleUserChange}
-                    />
-
-                    <LeadDatePicker
-                        startDate={filters.startDate}
-                        endDate={filters.endDate}
-                        onChange={(start, end) => {
-                            updateFilters({
-                                startDate: start,
-                                endDate: end,
-                                page: 0
-                            })
-                        }}
-                    />
-                    <div className="flex gap-2">
-                        <button
-                            onClick={handleClearFilters}
-                            className="px-4 py-2 rounded border text-sm hover:bg-gray-100"
-                        >
-                            Limpar filtros
-                        </button>
-                        <Can permission={PermissionName.LEAD_EXPORT}>
-                            <button
-                                onClick={() => setPreviewType("export")}
-                                className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-800"
-                            >
-                                Exportar Excel
-                            </button>
-                        </Can>
-                    </div>
-                    <Can permission={PermissionName.LEAD_EXPORT}>
-                        {previewType && (
-                            <LeadsPreviewModal
-                                leads={leads}
-                                title={
-                                    "Pré-visualização do Export"
-
-                                }
-                                confirmLabel={
-
-                                    "Exportar Excel"
-
-                                }
-                                onConfirm={() => {
-                                    exportLeadsToExcel(leads)
-                                }
-                                }
-                                onCancel={() => setPreviewType(null)}
-                            />
-                        )}
-                    </Can>
-                </div>
-
+    if (!hasPermission(PermissionName.LEAD_VIEW)) {
+        return (
+            <div className="rounded-xl bg-white p-6 shadow-sm">
+                <h1 className="text-xl font-semibold text-red-600">
+                    Acesso negado
+                </h1>
+                <p className="mt-2 text-gray-500">
+                    Você não possui permissão para visualizar os leads.
+                </p>
             </div>
+        );
+    }
+    return (
+        <div className="
+        w-full min-w-0 rounded-xl bg-white
+        p-3 shadow-sm
+        sm:p-5 lg:p-6
+    ">
+            {/* CABEÇALHO */}
+            <div className="
+            mb-5 flex flex-col gap-2
+            sm:flex-row sm:items-center sm:justify-between
+        ">
+                <h1 className="text-xl font-semibold">Leads</h1>
+
+                <div className="text-sm text-gray-500">
+                    {leads.length} resultado(s)
+                </div>
+            </div>
+
+            {/* FILTROS E AÇÕES */}
+            <div className="mb-6 flex flex-col gap-4">
+                <div className="
+                grid min-w-0 grid-cols-1 gap-3
+                lg:grid-cols-[minmax(0,1fr)_auto]
+                lg:items-start
+            ">
+                    <div className="min-w-0">
+                        <LeadsFilter
+                            status={filters.status ?? ""}
+                            search={searchInput ?? ""}
+                            userId={filters.userId ?? null}
+                            corretores={corretores}
+                            canFilterByCorretor={canFilterByCorretor}
+                            onStatusChange={handleStatusChanges}
+                            onSearchChange={handleSearchChanges}
+                            onUserChange={handleUserChange}
+                        />
+                    </div>
+
+                    <div className="
+                    flex flex-col gap-3
+                    sm:flex-row sm:flex-wrap sm:items-center
+                    lg:justify-end
+                ">
+                        <div className="w-full sm:w-auto">
+                            <LeadDatePicker
+                                startDate={filters.startDate}
+                                endDate={filters.endDate}
+                                onChange={(start, end) => {
+                                    updateFilters({
+                                        startDate: start,
+                                        endDate: end,
+                                        page: 0
+                                    });
+                                }}
+                            />
+                        </div>
+
+                        <div className="
+                        grid grid-cols-2 gap-2
+                        sm:flex sm:flex-wrap
+                    ">
+                            <button
+                                onClick={handleClearFilters}
+                                className="
+                                rounded-lg border px-3 py-2
+                                text-sm transition hover:bg-gray-100
+                                sm:px-4
+                            "
+                            >
+                                Limpar filtros
+                            </button>
+
+                            <Can permission={PermissionName.LEAD_EXPORT}>
+                                <button
+                                    onClick={() => setPreviewType("export")}
+                                    className="
+                                    rounded-lg bg-green-600
+                                    px-3 py-2 text-sm text-white
+                                    transition hover:bg-green-700
+                                    sm:px-4
+                                "
+                                >
+                                    Exportar Excel
+                                </button>
+                            </Can>
+                        </div>
+                    </div>
+                </div>
+
+                <Can permission={PermissionName.LEAD_EXPORT}>
+                    {previewType && (
+                        <LeadsPreviewModal
+                            leads={leads}
+                            title="Pré-visualização do Export"
+                            confirmLabel="Exportar Excel"
+                            onConfirm={() => exportLeadsToExcel(leads)}
+                            onCancel={() => setPreviewType(null)}
+                        />
+                    )}
+                </Can>
+            </div>
+
+            {/* TABELA */}
             <TableLoadingOverlay
                 loading={loading}
-                message="Buscando follow-ups..."
+                message="Buscando leads..."
                 minHeight="min-h-[300px]"
             >
-
-                <LeadsTable
-                    leads={leads}
-                    loading={loading}
-                    patchLeadStatus={
-                        canEdit ? handlePatchStatus : undefined}
-                    onSend={
-                        canAssign ?
-                            openSendModal :
-                            undefined}
-                    onDelete={
-                        canDelete ?
-                            handleDelete : undefined}
-                    onEdit={
-                        canEdit ?
-                            setEditingLead : undefined}
-                    onOpenNotes={
-                        canViewNotes ?
-                            openNotes : undefined}
-
-                />
+                <div className="w-full min-w-0 overflow-hidden">
+                    <div className="w-full overflow-x-auto">
+                        <LeadsTable
+                            leads={leads}
+                            loading={loading}
+                            patchLeadStatus={
+                                canEdit ? handlePatchStatus : undefined
+                            }
+                            onSend={
+                                canAssign ? openSendModal : undefined
+                            }
+                            onDelete={
+                                canDelete ? handleDelete : undefined
+                            }
+                            onEdit={
+                                canEdit ? setEditingLead : undefined
+                            }
+                            onOpenNotes={
+                                canViewNotes ? openNotes : undefined
+                            }
+                        />
+                    </div>
+                </div>
 
                 <LeadsPagination
                     currentPage={filters.page + 1}
@@ -210,7 +241,6 @@ export default function Leads() {
                             page: Math.max(0, filters.page - 1)
                         })
                     }
-
                     onNext={() =>
                         updateFilters({
                             page: filters.page + 1

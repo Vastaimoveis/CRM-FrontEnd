@@ -104,6 +104,12 @@ interface FollowUpContextType {
 
     followUpClone: (data: CloneFollowUP) => Promise<FollowUp>;
 
+    fetchLeadHistory: (
+        leadId: string,
+        page?: number,
+        size?: number
+    ) => Promise<PageResponse<FollowUp>>;
+
     clearError: () => void;
 }
 
@@ -468,6 +474,22 @@ export function FollowUpProvider({
         ]);
     }, [fetchMyFollowUps, fetchStatusCounts]);
 
+    const fetchLeadHistory = useCallback(
+        async (
+            leadId: string,
+            pageNumber = 0,
+            size = 8
+        ): Promise<PageResponse<FollowUp>> => {
+
+            return await getFollowUpsByLead(
+                leadId,
+                pageNumber,
+                size
+            );
+        },
+        []
+    );
+
     const value = useMemo<FollowUpContextType>(() => ({
 
         followUps,
@@ -501,6 +523,7 @@ export function FollowUpProvider({
         followUpClone,
         scheduleNext,
         refreshFollowUpData,
+        fetchLeadHistory,
 
         clearError
 
@@ -528,6 +551,7 @@ export function FollowUpProvider({
         complete,
         reschedule,
         followUpClone,
+        fetchLeadHistory,
         scheduleNext,
         refreshFollowUpData,
         clearError

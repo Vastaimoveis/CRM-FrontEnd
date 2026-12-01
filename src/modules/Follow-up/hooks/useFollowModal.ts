@@ -11,6 +11,7 @@ import type {
 import { useLeadNotes } from "@/app/providers/LeadNote/LeadNoteProvider";
 import { useLeads } from "@/app/providers/Lead/LeadProvider";
 import { LeadStatus } from "@/shared/types/LeadType";
+import { useToast } from "@/app/providers/Toast/ToastProvider";
 
 interface ActiveFollowModal {
     followUp: FollowUp;
@@ -40,6 +41,7 @@ export function useFollowModal({
 
     const [modalLoading, setModalLoading] = useState(false);
 
+    const { showToast } = useToast();
     // ABERTURA DOS MODAIS
 
     const handleOpenNextFollowUp = useCallback(
@@ -122,6 +124,7 @@ export function useFollowModal({
 
             const { followUp, mode } = activeModal;
 
+
             setModalLoading(true);
 
             try {
@@ -134,7 +137,7 @@ export function useFollowModal({
                             antigoId: followUp.id,
                             observacao: data.observacao
                         });
-
+                        showToast("Follow Up concluido", "success")
                         break;
                     }
 
@@ -152,6 +155,7 @@ export function useFollowModal({
                             observacao: data.observacao?.trim() || null
                         });
 
+                        showToast("Follow up Reagendado com sucesso", "success")
                         break;
                     }
 
@@ -159,6 +163,7 @@ export function useFollowModal({
 
                     case "cancel": {
                         await handleCancel(followUp, data.observacao);
+                        showToast("Follow Up Cancelado com sucesso", "success")
                         break;
                     }
                 }

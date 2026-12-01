@@ -173,213 +173,337 @@ export default function LeadModal({
   // Todos os Hooks devem ser executados antes deste retorno
   if (!open) return null;
 
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-
+    <div className="
+        fixed inset-0 z-50
+        flex items-center justify-center
+        overflow-y-auto
+        bg-black/40 backdrop-blur-sm
+        p-3 sm:p-5
+    ">
       {/* BACKDROP */}
-
       <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        className="absolute inset-0"
         onClick={handleClose}
       />
 
       {/* MODAL */}
-
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-lead-title"
         className="
-          relative w-full max-w-md
-          max-h-[90vh] overflow-y-auto
-          rounded-2xl bg-white p-6
-          shadow-xl animate-fadeIn
-          sm:p-4
-        "
+                relative z-10
+                flex w-full max-w-lg flex-col
+                max-h-[calc(100dvh-24px)]
+                overflow-hidden
+                rounded-xl bg-white
+                shadow-2xl
+                sm:max-h-[calc(100dvh-40px)]
+                sm:rounded-2xl
+                animate-fadeIn
+            "
       >
+        {/* CABEÇALHO */}
+        <div className="
+                shrink-0 border-b border-slate-100
+                px-4 py-4
+                sm:px-6 sm:py-2
+            ">
+          <h2
+            id="create-lead-title"
+            className="text-lg font-semibold text-slate-900 sm:text-xl"
+          >
+            Novo Lead
+          </h2>
 
-        <h2
-          id="create-lead-title"
-          className=" text-xl font-semibold"
-        >
-          Novo Lead
-        </h2>
+          <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+            Preencha os dados para cadastrar uma nova oportunidade.
+          </p>
+        </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-2"
-        >
+        {/* CONTEÚDO */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-2 sm:px-6">
 
-          {/* NOME */}
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-col gap-4"
+          >
 
-          <input
-            type="text"
-            name="nome"
-            placeholder="Nome"
-            value={form.nome}
-            onChange={handleChange}
-            disabled={loading}
-            required
-            className="
-              rounded-lg border px-4 py-2
-              focus:outline-none focus:ring-2 focus:ring-black
-            "
-          />
+            {/* DADOS DO LEAD */}
+            <div className="flex flex-col gap-3">
 
-          {/* EMAIL */}
+              {/* NOME */}
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="lead-nome"
+                  className="text-sm font-medium text-slate-700"
+                >
+                  Nome completo
+                </label>
 
-          <input
-            type="email"
-            name="email"
-            placeholder="Email"
-            value={form.email}
-            onChange={handleChange}
-            disabled={loading}
-            className="
-              rounded-lg border px-4 py-2
-              focus:outline-none focus:ring-2 focus:ring-black
-            "
-          />
+                <input
+                  id="lead-nome"
+                  type="text"
+                  name="nome"
+                  placeholder="Digite o nome do lead"
+                  value={form.nome}
+                  onChange={handleChange}
+                  disabled={loading}
+                  required
+                  className="
+                  w-full rounded-lg border border-slate-300
+                  bg-white px-3.5 py-2.5 text-sm text-slate-800
+                  placeholder:text-slate-400
+                  transition-colors
+                  hover:border-slate-400
+                  focus:border-slate-900 focus:outline-none
+                  focus:ring-2 focus:ring-slate-900/10
+                  disabled:cursor-not-allowed disabled:bg-slate-50
+                "
+                />
+              </div>
 
-          {/* TELEFONE */}
-
-          <input
-            type="tel"
-            name="telefone"
-            placeholder="Telefone"
-            value={form.telefone}
-            onChange={handleChange}
-            disabled={loading}
-            required
-            className="
-              rounded-lg border px-4 py-2
-              focus:outline-none focus:ring-2 focus:ring-black
-            "
-          />
-
-          {/* ANOTAÇÃO INICIAL */}
-
-          <textarea
-            placeholder="Anotação inicial (opcional)"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            disabled={loading}
-            rows={4}
-            className="
-              resize-none rounded-lg border px-4 py-2
-              focus:outline-none focus:ring-2 focus:ring-black
-            "
-          />
-
-          {/* STATUS */}
-
-          <div className="flex flex-col gap-2">
-
-            <label className="text-sm font-medium text-slate-700">
-              Status inicial
-            </label>
-
-            <select
-              value={form.status}
-              onChange={(e) =>
-                handleStatusChange(e.target.value as LeadStatus)
-              }
-              disabled={loading}
-              className="
-                w-full rounded-lg border border-slate-300
-                bg-white px-4 py-2
-                focus:outline-none focus:ring-2 focus:ring-black
-              "
-            >
-              {Object.values(LeadStatus)
-                .filter(status => status !== LeadStatus.ENCERRADO)
-                .map(status => (
-                  <option key={status} value={status}>
-                    {status}
-                  </option>
-                ))}
-            </select>
-
-          </div>
-
-          {/* ATRIBUIÇÃO DE CORRETOR */}
-
-          <Can permission={PermissionName.LEAD_ASSIGN}>
-
-            <div className="flex flex-col gap-2">
-
-              <label
-                htmlFor="lead-corretor"
-                className="text-sm font-medium text-slate-700"
+              {/* EMAIL E TELEFONE */}
+              <div
+                className={`
+                          grid grid-cols-1 gap-3
+                          ${canAssignLead ? "sm:grid-cols-2" : ""}
+                        `}
               >
-                Atribuir a um corretor
-              </label>
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="lead-email"
+                    className="text-sm font-medium text-slate-700"
+                  >
+                    Email
+                  </label>
 
-              <select
-                id="lead-corretor"
-                value={selectedCorretorId}
-                onChange={(e) => setSelectedCorretorId(e.target.value)}
-                disabled={loading}
-                className="
-                          w-full rounded-lg border border-slate-300
-                          bg-white px-4 py-2
-                          focus:outline-none focus:ring-2 focus:ring-black
-                        "
-              >
-                <option value="">Atribuição padrão</option>
+                  <input
+                    id="lead-email"
+                    type="email"
+                    name="email"
+                    placeholder="email@exemplo.com"
+                    value={form.email}
+                    onChange={handleChange}
+                    disabled={loading}
+                    className="
+                    w-full rounded-lg border border-slate-300
+                    bg-white px-3.5 py-2.5 text-sm text-slate-800
+                    placeholder:text-slate-400
+                    transition-colors hover:border-slate-400
+                    focus:border-slate-900 focus:outline-none
+                    focus:ring-2 focus:ring-slate-900/10
+                    disabled:cursor-not-allowed disabled:bg-slate-50
+                  "
+                  />
+                </div>
 
-                {corretores.map(corretor => (
-                  <option key={corretor.id} value={corretor.id}>
-                    {corretor.nome}
-                  </option>
-                ))}
-              </select>
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="lead-telefone"
+                    className="text-sm font-medium text-slate-700"
+                  >
+                    Telefone
+                  </label>
 
-              {corretores.length === 0 && (
-                <p className="text-xs text-slate-500">
-                  Nenhum corretor disponível para atribuição.
-                </p>
-              )}
+                  <input
+                    id="lead-telefone"
+                    type="tel"
+                    name="telefone"
+                    placeholder="(00) 00000-0000"
+                    value={form.telefone}
+                    onChange={handleChange}
+                    disabled={loading}
+                    required
+                    className="
+                    w-full rounded-lg border border-slate-300
+                    bg-white px-3.5 py-2.5 text-sm text-slate-800
+                    placeholder:text-slate-400
+                    transition-colors hover:border-slate-400
+                    focus:border-slate-900 focus:outline-none
+                    focus:ring-2 focus:ring-slate-900/10
+                    disabled:cursor-not-allowed disabled:bg-slate-50
+                  "
+                  />
+                </div>
+
+              </div>
+
+              {/* ANOTAÇÃO */}
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="lead-note"
+                    className="text-sm font-medium text-slate-700"
+                  >
+                    Anotação inicial
+                  </label>
+
+                  <span className="text-xs text-slate-400">
+                    Opcional
+                  </span>
+                </div>
+
+                <textarea
+                  id="lead-note"
+                  placeholder="Adicione informações relevantes sobre o contato..."
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                  disabled={loading}
+                  rows={3}
+                  className="
+                  w-full resize-none rounded-lg
+                  border border-slate-300 bg-white
+                  px-3.5 py-3 text-sm text-slate-800
+                  placeholder:text-slate-400
+                  transition-colors hover:border-slate-400
+                  focus:border-slate-900 focus:outline-none
+                  focus:ring-2 focus:ring-slate-900/10
+                  disabled:cursor-not-allowed disabled:bg-slate-50
+                "
+                />
+              </div>
 
             </div>
 
-          </Can>
+            {/* DIVISOR */}
+            <div className="border-t border-slate-100" />
 
-          {/* AÇÕES */}
+            {/* CONFIGURAÇÕES INICIAIS */}
+            <div className="flex flex-col gap-3">
 
-          <div className="mt-4 flex justify-end gap-3">
+              <h3 className="text-sm font-semibold text-slate-800">
+                Configuração inicial
+              </h3>
 
-            <button
-              type="button"
-              onClick={handleClose}
-              disabled={loading}
-              className="
-                rounded-lg border px-4 py-2
-                transition hover:bg-gray-100
-                disabled:opacity-50
-              "
-            >
-              Cancelar
-            </button>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="
-                rounded-lg bg-black px-5 py-2
-                text-white transition hover:opacity-80
-                disabled:cursor-not-allowed disabled:opacity-50
-              "
-            >
-              {loading ? "Salvando..." : "Salvar"}
-            </button>
+                {/* STATUS */}
+                <div className="flex flex-col gap-1.5">
+                  <label
+                    htmlFor="lead-status"
+                    className="text-sm font-medium text-slate-700"
+                  >
+                    Status inicial
+                  </label>
 
-          </div>
+                  <select
+                    id="lead-status"
+                    value={form.status}
+                    onChange={(e) =>
+                      handleStatusChange(e.target.value as LeadStatus)
+                    }
+                    disabled={loading}
+                    className="
+                    w-full rounded-lg border border-slate-300
+                    bg-white px-3.5 py-2.5 text-sm text-slate-800
+                    transition-colors hover:border-slate-400
+                    focus:border-slate-900 focus:outline-none
+                    focus:ring-2 focus:ring-slate-900/10
+                    disabled:cursor-not-allowed disabled:bg-slate-50
+                  "
+                  >
+                    {Object.values(LeadStatus)
+                      .filter(status => status !== LeadStatus.ENCERRADO)
+                      .map(status => (
+                        <option key={status} value={status}>
+                          {status}
+                        </option>
+                      ))}
+                  </select>
+                </div>
 
-        </form>
+                {/* CORRETOR */}
+                <Can permission={PermissionName.LEAD_ASSIGN}>
+                  <div className="flex flex-col gap-1.5">
+                    <label
+                      htmlFor="lead-corretor"
+                      className="text-sm font-medium text-slate-700"
+                    >
+                      Atribuir a um corretor
+                    </label>
 
+                    <select
+                      id="lead-corretor"
+                      value={selectedCorretorId}
+                      onChange={(e) =>
+                        setSelectedCorretorId(e.target.value)
+                      }
+                      disabled={loading}
+                      className="
+                      w-full rounded-lg border border-slate-300
+                      bg-white px-3.5 py-2.5 text-sm text-slate-800
+                      transition-colors hover:border-slate-400
+                      focus:border-slate-900 focus:outline-none
+                      focus:ring-2 focus:ring-slate-900/10
+                      disabled:cursor-not-allowed disabled:bg-slate-50
+                    "
+                    >
+                      <option value="">Atribuição padrão</option>
+
+                      {corretores.map(corretor => (
+                        <option key={corretor.id} value={corretor.id}>
+                          {corretor.nome}
+                        </option>
+                      ))}
+                    </select>
+
+                    {corretores.length === 0 && (
+                      <p className="text-xs text-slate-500">
+                        Nenhum corretor disponível para atribuição.
+                      </p>
+                    )}
+                  </div>
+                </Can>
+
+              </div>
+            </div>
+
+            {/* AÇÕES */}
+            <div className="
+    flex shrink-0 flex-col-reverse gap-2
+    border-t border-slate-100
+    bg-white px-4 py-4
+    sm:flex-row sm:justify-end sm:px-6
+">
+
+              <button
+                type="button"
+                onClick={handleClose}
+                disabled={loading}
+                className="
+        w-full rounded-lg border border-slate-300
+        px-5 py-2.5 text-sm font-medium text-slate-700
+        transition-colors hover:bg-slate-50
+        disabled:cursor-not-allowed disabled:opacity-50
+        sm:w-auto
+    "
+              >
+                Cancelar
+              </button>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="
+        w-full rounded-lg bg-black px-6 py-2.5
+        text-sm font-medium text-white
+        transition-all hover:bg-slate-800
+        disabled:cursor-not-allowed disabled:opacity-50
+        sm:w-auto
+    "
+              >
+                {loading ? "Salvando..." : "Salvar Lead"}
+              </button>
+
+            </div>
+
+          </form>
+        </div>
       </div>
-
     </div>
   );
+
 }

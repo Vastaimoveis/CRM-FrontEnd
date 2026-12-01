@@ -39,26 +39,46 @@ function LeadsTable({
     }
 
     return (
-        <table className="w-full border-collapse">
+        <table className="
+    w-full min-w-262.5
+    border-collapse text-sm
+">
             <thead>
-                <tr className="text-left border-b">
-                    <th className="py-3">Nome</th>
-                    <th>Email</th>
-                    <th>Telefone</th>
-                    <th>Status</th>
-                    <th>Anotação</th>
-                    <th>Data de Criação</th>
+                <tr className="
+        border-b border-slate-200
+        text-left text-slate-700
+    ">
+                    <th className="whitespace-nowrap py-3 pr-4">Nome</th>
+                    <th className="whitespace-nowrap px-3">Email</th>
+                    <th className="whitespace-nowrap px-3">Telefone</th>
+                    <th className="whitespace-nowrap px-3">Status</th>
+                    <th className="whitespace-nowrap px-3">Anotação</th>
+                    <th className="whitespace-nowrap px-3">Data de Criação</th>
+                    <th className="whitespace-nowrap px-3 text-center">Ações</th>
                 </tr>
             </thead>
 
             <tbody>
                 {leads.map((lead) => (
-                    <tr key={lead.id} className="border-b hover:bg-gray-50">
-                        <td className="py-3">{capitalizeWords(lead.nome)}</td>
-                        <td>{lead.email ? lead.email : "Sem email"}</td>
-                        <td>{lead.telefone}</td>
+                    <tr
+                        key={lead.id}
+                        className="
+        border-b border-slate-200
+        transition-colors hover:bg-slate-50
+    "
+                    >
+                        <td className="whitespace-nowrap py-3 pr-4">
+                            {capitalizeWords(lead.nome)}
+                        </td>
 
-                        <td>
+                        <td className="whitespace-nowrap px-3">
+                            {lead.email || "Sem email"}
+                        </td>
+
+                        <td className="whitespace-nowrap px-3">
+                            {lead.telefone}
+                        </td>
+                        <td className="whitespace-nowrap px-3">
                             <select
                                 value={lead.status}
                                 onChange={(e) => {
@@ -79,7 +99,7 @@ function LeadsTable({
                                 ))}
                             </select>
                         </td>
-                        <td>
+                        <td className="whitespace-nowrap px-3">
 
                             <button
                                 className={`${lead.hasNotes ? "bg-green-700" : "bg-black"}  text-white font-semibold px-3 py-2 rounded-full`}
@@ -90,45 +110,47 @@ function LeadsTable({
                                 {lead.hasNotes ? "Visualizar notas" : "adicionar nota"}
                             </button>
                         </td>
-                        <td>
-                            {new Date(lead.createdAt).toLocaleDateString()}
+                        <td className="whitespace-nowrap px-3">
+                            {new Date(lead.createdAt).toLocaleDateString("pt-BR")}
                         </td>
-                        <td className="flex justify-center py-2">
-                            <button
-                                onClick={() =>
-                                    onEdit ?
-                                        onEdit(lead) : null}
-                                className="p-2 rounded-lg hover:bg-blue-100 transition"
-                                title="Editar Lead"
-                            >
-                                <SquarePen size={18}
-                                    className="text-blue-600" />
-                            </button>
+                        <td className="whitespace-nowrap px-3">
+                            <div className="flex items-center justify-center">
+                                <button
+                                    onClick={() =>
+                                        onEdit ?
+                                            onEdit(lead) : null}
+                                    className="p-2 rounded-lg hover:bg-blue-100 transition"
+                                    title="Editar Lead"
+                                >
+                                    <SquarePen size={18}
+                                        className="text-blue-600" />
+                                </button>
 
-                            <Can permission={PermissionName.LEAD_ASSIGN}>
-                                <div className="flex ">
-                                    <button onClick={() => {
-                                        onSend ?
-                                            onSend(lead) : null
-                                    }}
-                                        className="p-2 rounded-lg hover:bg-green-100 transition">
-                                        <Send size={18} className="text-green-800" />
-                                    </button>
-
-
-                                    <button
-                                        onClick={() => {
-                                            onDelete ?
-                                                onDelete(lead.id) : null
+                                <Can permission={PermissionName.LEAD_ASSIGN}>
+                                    <div className="flex ">
+                                        <button onClick={() => {
+                                            onSend ?
+                                                onSend(lead) : null
                                         }}
-                                        className="p-2 rounded-lg hover:bg-red-100 transition"
-                                        title="Excluir Lead"
-                                    >
-                                        <Trash2 size={18}
-                                            className="text-red-600" />
-                                    </button>
-                                </div>
-                            </Can>
+                                            className="p-2 rounded-lg hover:bg-green-100 transition">
+                                            <Send size={18} className="text-green-800" />
+                                        </button>
+
+
+                                        <button
+                                            onClick={() => {
+                                                onDelete ?
+                                                    onDelete(lead.id) : null
+                                            }}
+                                            className="p-2 rounded-lg hover:bg-red-100 transition"
+                                            title="Excluir Lead"
+                                        >
+                                            <Trash2 size={18}
+                                                className="text-red-600" />
+                                        </button>
+                                    </div>
+                                </Can>
+                            </div>
                         </td>
                     </tr>
                 ))}

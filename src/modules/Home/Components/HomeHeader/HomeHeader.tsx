@@ -12,10 +12,7 @@ interface HomeHeaderProps {
     onOpenLeadModal: () => void;
 }
 
-export default function HomeHeader({
-    onOpenLeadModal
-}: HomeHeaderProps) {
-
+export default function HomeHeader({ onOpenLeadModal }: HomeHeaderProps) {
     const navigate = useNavigate();
     const { user } = useAuth();
     const { hasPermission } = useRole();
@@ -27,22 +24,21 @@ export default function HomeHeader({
     }
 
     return (
-        <section
-            className="
-                flex flex-col
-                items-start justify-between
-                gap-4 
-                pr-25
-            "
-            >
-            <div className="flex flex-row w-full justify-between  ">
-                <div>
-                    <h1 className="text-3xl font-bold">
+        <section className="flex w-full flex-col gap-4">
+            <div className="
+                flex w-full flex-col gap-4
+                sm:flex-row sm:items-center sm:justify-between
+            ">
+                <div className="min-w-0">
+                    <h1 className="text-2xl font-bold sm:text-3xl">
                         Olá, {primeiroNome}!
                     </h1>
-                    {!hasPermission ?
-                        <p className="text-lg font-semibold">Visão geral do seu desempenho</p> :
-                        <p className="text-lg font-semibold">Visão geral do desempenho dos seus corretores</p>}
+
+                    <p className="text-sm font-semibold text-slate-600 sm:text-base">
+                        {!hasPermission
+                            ? "Visão geral do seu desempenho"
+                            : "Visão geral do desempenho dos seus corretores"}
+                    </p>
                 </div>
 
                 <Can permission={PermissionName.LEAD_CREATE}>
@@ -50,10 +46,10 @@ export default function HomeHeader({
                         type="button"
                         onClick={onOpenLeadModal}
                         className="
-                            w-50 rounded-lg
-                            bg-black px-5 py-2
-                            text-white shadow-md
-                            transition hover:opacity-80
+                            w-full rounded-lg bg-black
+                            px-5 py-3 text-sm font-medium text-white
+                            shadow-md transition hover:opacity-80
+                            sm:w-auto sm:shrink-0
                         "
                     >
                         + Novo Lead
@@ -61,10 +57,7 @@ export default function HomeHeader({
                 </Can>
             </div>
 
-            <AlertaAtrasados
-                onViewOverdue={handleViewOverdue}
-            />
-
+            <AlertaAtrasados onViewOverdue={handleViewOverdue} />
         </section>
     );
 }

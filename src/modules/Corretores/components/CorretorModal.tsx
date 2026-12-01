@@ -1,3 +1,4 @@
+
 import { useAuth } from "@/app/providers/Auth/AuthProvider";
 import { useToast } from "@/app/providers/Toast/ToastProvider";
 import type { User } from "@/shared/types/UserTypes";
@@ -12,7 +13,6 @@ interface Props {
 
 export type ModalView = "menu" | "edit" | "details" | "delete" | "viewLeads";
 
-
 export default function CorretorModal({
     selectedUser,
     setSelectedUser,
@@ -26,102 +26,207 @@ export default function CorretorModal({
     function handleSelectUser(user: User) {
         setVisualUser(user);
         handleClose();
-        showToast("Usuário aplicado com sucesso", "success")
+        showToast("Usuário aplicado com sucesso", "success");
     }
 
     function handleClose() {
         setSelectedUser(null);
-        setModalView("menu")
+        setModalView("menu");
     }
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div
+            className="
+                fixed inset-0 z-50
+                flex items-center justify-center
+                overflow-y-auto
+                bg-black/40
+                px-3 py-3
+                sm:px-5
+            "
+            onClick={handleClose}
+        >
             <div
-                className="absolute inset-0 bg-black/30"
-                onClick={() => {
-                    handleClose()
-                }}
-            />
+                role="dialog"
+                aria-modal="true"
+                className="
+                    relative mx-auto
+                    max-h-[calc(100dvh-24px)]
+                    w-full max-w-md
+                    overflow-y-auto
+                    rounded-2xl bg-white
+                    p-5 shadow-2xl
+                    sm:max-h-[calc(100dvh-40px)]
+                    sm:p-6
+                "
+                onClick={(e) => e.stopPropagation()}
+            >
 
-            <div className="relative bg-white rounded-lg shadow-lg w-100 min-h-40 p-4">
-
-                <h2 className="text-lg font-semibold mb-2">
+                <h2 className="mb-4 pr-8 text-lg font-semibold text-slate-900">
                     {selectedUser.nome}
                 </h2>
-                {/* 🔁 CONTEÚDO DINÂMICO */}
+
                 {modalView === "menu" && (
-                    <>
-                        <div className="flex flex-col h-full gap-2 p-2 ">
-                            <button className="border py-2" onClick={() => setModalView("viewLeads")}>
-                                Visualizar Leads
-                            </button>
-                            <button className="border py-2" onClick={() => setModalView("details")}>
-                                Ver detalhes
-                            </button>
-                            <button className="border py-2 bg-red-600 text-white" onClick={() => setModalView("delete")}>
-                                Excluir
-                            </button>
-                        </div>
-                    </>
+                    <div className="flex flex-col gap-2 p-1">
+                        <button
+                            className="w-full rounded-lg border border-slate-200 py-2 transition hover:bg-slate-50"
+                            onClick={() => setModalView("viewLeads")}
+                        >
+                            Visualizar Leads
+                        </button>
+
+                        <button
+                            className="w-full rounded-lg border border-slate-200 py-2 transition hover:bg-slate-50"
+                            onClick={() => setModalView("details")}
+                        >
+                            Ver detalhes
+                        </button>
+
+                        <button
+                            className="w-full rounded-lg bg-red-600 py-2 text-white transition hover:bg-red-700"
+                            onClick={() => setModalView("delete")}
+                        >
+                            Excluir
+                        </button>
+                    </div>
                 )}
 
                 {modalView === "viewLeads" && (
-                    <div className="flex flex-col h-full gap-2 p-2 justify-between">
-                        <button className="border p-2" onClick={() => handleSelectUser(selectedUser)}>Visualizar leads</button>
-                        <button className="border p-2" onClick={() => setModalView("menu")}>Voltar</button>
+                    <div className="flex flex-col gap-2 p-1">
+                        <button
+                            className="w-full rounded-lg bg-black p-2 text-white"
+                            onClick={() => handleSelectUser(selectedUser)}
+                        >
+                            Visualizar leads
+                        </button>
+
+                        <button
+                            className="w-full rounded-lg border p-2"
+                            onClick={() => setModalView("menu")}
+                        >
+                            Voltar
+                        </button>
                     </div>
                 )}
 
                 {modalView === "details" && (
-                    <div className="flex flex-col h-full gap-2 p-2">
-                        <h2>Detalhes: </h2>
-                        <p>Email: {selectedUser.email}</p>
-                        <p>Telefone: {selectedUser.telefone}</p>
-                        <p>Região: {selectedUser.regiao}</p>
-                        <div className="flex gap-2 justify-around">
-                            <button className="border p-2 w-full" onClick={() => setModalView("menu")}>Voltar</button>
-                            <button className="border p-2 w-full" onClick={() => setModalView("edit")}>Editar</button>
+                    <div className="flex flex-col gap-3 p-1">
+                        <h3 className="font-semibold text-slate-800">
+                            Detalhes
+                        </h3>
+
+                        <div className="space-y-2 text-sm text-slate-600">
+                            <p><strong>Email:</strong> {selectedUser.email}</p>
+                            <p><strong>Telefone:</strong> {selectedUser.telefone}</p>
+                            <p><strong>Região:</strong> {selectedUser.regiao}</p>
+                            <p><strong>Função:</strong> {selectedUser.role.name}</p>
+                        </div>
+
+                        <div className="flex flex-col gap-2 pt-3 sm:flex-row">
+                            <button
+                                className="w-full rounded-lg border p-2"
+                                onClick={() => setModalView("menu")}
+                            >
+                                Voltar
+                            </button>
+
+                            <button
+                                className="w-full rounded-lg bg-black p-2 text-white"
+                                onClick={() => setModalView("edit")}
+                            >
+                                Editar
+                            </button>
                         </div>
                     </div>
                 )}
 
                 {modalView === "edit" && (
-                    <form className="flex flex-col h-full gap-2 p-2">
-                        <h2>Detalhes: </h2>
-                        <label className="flex gap-2" htmlFor="email">
-                            <p className="self-center w-1/3">Email:</p>
-                            <input className="border p-2" type="text" placeholder={selectedUser.email} />
+                    <form className="flex flex-col gap-3 p-1">
+                        <h3 className="font-semibold">Editar detalhes</h3>
+
+                        <label className="flex flex-col gap-1 text-sm">
+                            Email
+                            <input
+                                className="w-full rounded-lg border p-2"
+                                type="text"
+                                placeholder={selectedUser.email}
+                            />
                         </label>
-                        <label className="flex gap-2" htmlFor="email">
-                            <p className="self-center w-1/3">Telefone:</p>
-                            <input className="border p-2" type="text" placeholder={selectedUser.telefone} />
+
+                        <label className="flex flex-col gap-1 text-sm">
+                            Telefone
+                            <input
+                                className="w-full rounded-lg border p-2"
+                                type="text"
+                                placeholder={selectedUser.telefone}
+                            />
                         </label>
-                        <label className="flex gap-2" htmlFor="email">
-                            <p className="self-center w-1/3">Região:</p>
-                            <input className="border p-2" type="text" placeholder={selectedUser.regiao} />
+
+                        <label className="flex flex-col gap-1 text-sm">
+                            Região
+                            <input
+                                className="w-full rounded-lg border p-2"
+                                type="text"
+                                placeholder={selectedUser.regiao}
+                            />
                         </label>
-                        <label className="flex gap-2" htmlFor="email">
-                            <p className="self-center w-1/3">Função:</p>
-                            <input className="border p-2" type="text" placeholder={selectedUser.role.name} />
+
+                        <label className="flex flex-col gap-1 text-sm">
+                            Função
+                            <input
+                                className="w-full rounded-lg border p-2"
+                                type="text"
+                                placeholder={selectedUser.role.name}
+                            />
                         </label>
-                        <div className="flex gap-2 justify-around">
-                            <button className="border p-2 w-full" onClick={() => setModalView("menu")}>Voltar</button>
-                            <button className="border p-2 w-full" onClick={() => setModalView("edit")}>Editar</button>
+
+                        <div className="flex flex-col gap-2 pt-3 sm:flex-row">
+                            <button
+                                type="button"
+                                className="w-full rounded-lg border p-2"
+                                onClick={() => setModalView("menu")}
+                            >
+                                Voltar
+                            </button>
+
+                            <button
+                                type="button"
+                                className="w-full rounded-lg bg-black p-2 text-white"
+                            >
+                                Salvar
+                            </button>
                         </div>
                     </form>
                 )}
 
                 {modalView === "delete" && (
-                    <div className="flex flex-col gap-2 ">
-                        <h2>Confirmar exclusão:</h2>
-                        <button className="bg-red-600 text-white p-2">Confirmar</button>
-                        <button className="border p-2" onClick={() => handleClose()}>Cancelar</button>
+                    <div className="flex flex-col gap-3">
+                        <h3 className="font-semibold">Confirmar exclusão:</h3>
+
+                        <button className="w-full rounded-lg bg-red-600 p-2 text-white">
+                            Confirmar
+                        </button>
+
+                        <button
+                            className="w-full rounded-lg border p-2"
+                            onClick={handleClose}
+                        >
+                            Cancelar
+                        </button>
                     </div>
                 )}
 
                 <button
-                    onClick={() => handleClose()}
-                    className="absolute top-2 right-2"
+                    type="button"
+                    onClick={handleClose}
+                    className="
+                        absolute right-3 top-3
+                        rounded-lg p-2
+                        text-slate-400
+                        transition hover:bg-slate-100
+                        hover:text-slate-700
+                    "
+                    aria-label="Fechar modal"
                 >
                     ✕
                 </button>

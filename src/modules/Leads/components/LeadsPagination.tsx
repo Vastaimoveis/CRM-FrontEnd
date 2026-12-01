@@ -1,3 +1,4 @@
+
 import { memo } from "react";
 
 interface LeadsPaginationProps {
@@ -16,23 +17,35 @@ function LeadsPagination({
     if (totalPages <= 1) return null;
 
     return (
-        <div className="flex justify-end gap-2 mt-6">
+        <div className="
+            mt-5 flex flex-wrap items-center
+            justify-center gap-2
+            sm:justify-end
+        ">
             <button
                 disabled={currentPage === 1}
                 onClick={onPrev}
-                className="px-3 py-1 border rounded disabled:opacity-40"
+                className="
+                    rounded-lg border px-3 py-2 text-sm
+                    transition hover:bg-slate-50
+                    disabled:cursor-not-allowed disabled:opacity-40
+                "
             >
                 Anterior
             </button>
 
-            <span className="px-3 py-1 text-sm">
+            <span className="px-2 text-sm text-slate-600">
                 Página {currentPage} de {totalPages}
             </span>
 
             <button
                 disabled={currentPage === totalPages}
                 onClick={onNext}
-                className="px-3 py-1 border rounded disabled:opacity-40"
+                className="
+                    rounded-lg border px-3 py-2 text-sm
+                    transition hover:bg-slate-50
+                    disabled:cursor-not-allowed disabled:opacity-40
+                "
             >
                 Próxima
             </button>

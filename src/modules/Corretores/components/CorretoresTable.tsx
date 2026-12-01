@@ -1,65 +1,185 @@
 import { useState } from "react";
+import { MoreVertical, Phone, Mail, MapPin, Briefcase } from "lucide-react";
+
 import type { User } from "@/shared/types/UserTypes";
-import CorretorModal, { type ModalView } from "./CorretorModal";
 import capitalizeWords from "@/shared/utils/capitalizeWords";
 
+import CorretorModal, { type ModalView } from "./CorretorModal";
+
 interface Props {
-  users: User[];
+    users: User[];
 }
 
 export function UserTable({ users }: Props) {
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const [modalView, setModalView] = useState<ModalView>("menu");
-  return (
-    <>
-      <div className="overflow-x-auto">
-        <table className="min-w-full border border-gray-300 rounded-lg">
-          <thead className="bg-gray-200">
-            <tr>
-              <th className="px-4 py-2 text-left">Nome</th>
-              <th className="px-4 py-2 text-left">Telefone</th>
-              <th className="px-4 py-2 text-left">Email</th>
-              <th className="px-4 py-2 text-left">Região</th>
-              <th className="px-4 py-2 text-left">Função</th>
-              <th className="px-4 py-2 text-left"></th>
-            </tr>
-          </thead>
+    const [selectedUser, setSelectedUser] = useState<User | null>(null);
+    const [modalView, setModalView] = useState<ModalView>("menu");
 
-          <tbody>
-            {users.map((user) => (
-              <tr key={user.id} className="border-t hover:bg-gray-50">
-                <td className="px-4 py-2">{capitalizeWords(user.nome)}</td>
-                <td className="px-4 py-2">{user.telefone ? user.telefone : "Não possui"}</td>
-                <td className="px-4 py-2">{user.email}</td>
-                <td className="px-4 py-2">{user.regiao}</td>
-                <td className="px-4 py-2">{user.role.name}</td>
+    function handleSelectUser(user: User) {
+        setSelectedUser(user);
+        setModalView("menu");
+    }
 
-                <td className="px-4 py-2">
-                  <button
-                    onClick={() => setSelectedUser(user)}
-                    className="px-2 py-1 rounded hover:bg-gray-200"
-                  >
-                    ⋮
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    return (
+        <>
+            {/* VISUALIZAÇÃO DESKTOP */}
+            <div className="hidden overflow-x-auto lg:block">
+                <table className="w-full min-w-212.5 border-collapse text-sm">
+                    <thead>
+                        <tr className="
+                            border-b border-slate-200
+                            bg-slate-50 text-left
+                            text-xs font-semibold uppercase
+                            tracking-wide text-slate-500
+                        ">
+                            <th className="px-5 py-4">Nome</th>
+                            <th className="px-5 py-4">Telefone</th>
+                            <th className="px-5 py-4">E-mail</th>
+                            <th className="px-5 py-4">Região</th>
+                            <th className="px-5 py-4">Função</th>
+                            <th className="w-14 px-3 py-4" />
+                        </tr>
+                    </thead>
 
-      {/* POPUP GLOBAL */}
+                    <tbody>
+                        {users.map(user => (
+                            <tr
+                                key={user.id}
+                                className="
+                                    border-b border-slate-100
+                                    transition-colors
+                                    hover:bg-slate-50
+                                "
+                            >
+                                <td className="px-5 py-4 font-medium text-slate-800">
+                                    {capitalizeWords(user.nome)}
+                                </td>
 
-      {selectedUser && (
-        <CorretorModal
-          selectedUser={selectedUser}
-          setSelectedUser={setSelectedUser}
-          modalView={modalView}
-          setModalView={setModalView}
-        />
-      )}
+                                <td className="px-5 py-4 text-slate-600">
+                                    {user.telefone || "Não informado"}
+                                </td>
 
+                                <td className="px-5 py-4 text-slate-600">
+                                    {user.email || "Não informado"}
+                                </td>
 
-    </>
-  );
+                                <td className="px-5 py-4 text-slate-600">
+                                    {user.regiao}
+                                </td>
+
+                                <td className="px-5 py-4">
+                                    <span className="
+                                        inline-flex rounded-full
+                                        bg-blue-50 px-2.5 py-1
+                                        text-xs font-medium text-blue-700
+                                    ">
+                                        {user.role.name}
+                                    </span>
+                                </td>
+
+                                <td className="px-3 py-4 text-center">
+                                    <button
+                                        type="button"
+                                        onClick={() => handleSelectUser(user)}
+                                        aria-label={`Ações de ${user.nome}`}
+                                        className="
+                                            rounded-lg p-2
+                                            text-slate-500
+                                            transition hover:bg-slate-200
+                                            hover:text-slate-900
+                                        "
+                                    >
+                                        <MoreVertical size={19} />
+                                    </button>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            {/* VISUALIZAÇÃO MOBILE E TABLET */}
+            <div className="grid grid-cols-1 gap-3 p-3 lg:hidden">
+                {users.map(user => (
+                    <article
+                        key={user.id}
+                        className="
+                            rounded-xl border border-slate-200
+                            bg-white p-4 shadow-sm
+                        "
+                    >
+                        <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                                <h3 className="
+                                    truncate text-sm font-semibold
+                                    text-slate-900
+                                ">
+                                    {capitalizeWords(user.nome)}
+                                </h3>
+
+                                <span className="
+                                    mt-2 inline-flex rounded-full
+                                    bg-blue-50 px-2.5 py-1
+                                    text-xs font-medium text-blue-700
+                                ">
+                                    {user.role.name}
+                                </span>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => handleSelectUser(user)}
+                                aria-label={`Ações de ${user.nome}`}
+                                className="
+                                    shrink-0 rounded-lg p-2
+                                    text-slate-500
+                                    transition hover:bg-slate-100
+                                "
+                            >
+                                <MoreVertical size={20} />
+                            </button>
+                        </div>
+
+                        <div className="
+                            mt-4 grid grid-cols-1 gap-3
+                            border-t border-slate-100 pt-3
+                        ">
+                            <div className="flex min-w-0 items-center gap-2 text-sm text-slate-600">
+                                <Phone size={16} className="shrink-0 text-slate-400" />
+                                <span className="truncate">
+                                    {user.telefone || "Telefone não informado"}
+                                </span>
+                            </div>
+
+                            <div className="flex min-w-0 items-center gap-2 text-sm text-slate-600">
+                                <Mail size={16} className="shrink-0 text-slate-400" />
+                                <span className="truncate">
+                                    {user.email || "E-mail não informado"}
+                                </span>
+                            </div>
+
+                            <div className="flex items-center gap-2 text-sm text-slate-600">
+                                <MapPin size={16} className="shrink-0 text-slate-400" />
+                                <span>{user.regiao}</span>
+                            </div>
+
+                            <div className="flex items-center gap-2 text-sm text-slate-600">
+                                <Briefcase size={16} className="shrink-0 text-slate-400" />
+                                <span>{user.role.name}</span>
+                            </div>
+                        </div>
+                    </article>
+                ))}
+            </div>
+
+            {/* MODAL DE AÇÕES */}
+            {selectedUser && (
+                <CorretorModal
+                    selectedUser={selectedUser}
+                    setSelectedUser={setSelectedUser}
+                    modalView={modalView}
+                    setModalView={setModalView}
+                />
+            )}
+        </>
+    );
 }
