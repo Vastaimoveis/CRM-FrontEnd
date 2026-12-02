@@ -1,12 +1,11 @@
+
 import { useCallback, useEffect, useState } from "react";
 
 import { useFollowUp } from "@/app/providers/FollowUp/FollowUpProvider";
 import { useAuth } from "@/app/providers/Auth/AuthProvider";
 
 import FollowBoard from "@/modules/Follow-up/components/followBoard/followBoard";
-
 import FollowModal from "@/modules/Follow-up/components/followBoard/followModal/FollowModal";
-
 import { useFollowModal } from "@/modules/Follow-up/hooks/useFollowModal";
 
 const PAGE_SIZE = 5;
@@ -29,6 +28,10 @@ export default function HomeFollowBoard() {
 
     const [currentPage, setCurrentPage] = useState(0);
 
+    const [sortDirection, setSortDirection] = useState<
+        "asc" | "desc" | null
+    >(null);
+
     // BUSCA
 
     const refreshFollowUps = useCallback(async () => {
@@ -36,7 +39,11 @@ export default function HomeFollowBoard() {
         if (!user) return;
 
         await fetchMyFilteredFollowUps(
-            {},
+            {
+                sort: sortDirection
+                    ? `followUpAtual,${sortDirection}`
+                    : undefined
+            },
             currentPage,
             PAGE_SIZE
         );
@@ -44,13 +51,12 @@ export default function HomeFollowBoard() {
     }, [
         user,
         currentPage,
+        sortDirection,
         fetchMyFilteredFollowUps
     ]);
 
     useEffect(() => {
-
         void refreshFollowUps();
-
     }, [refreshFollowUps]);
 
     // PAGINAÇÃO
@@ -58,6 +64,22 @@ export default function HomeFollowBoard() {
     function handlePageChange(nextPage: number) {
         setCurrentPage(nextPage);
     }
+
+    // ORDENAÇÃO
+
+    const handleSortChange = useCallback(() => {
+
+        setSortDirection((current) => {
+
+            if (current === null) return "asc";
+            if (current === "asc") return "desc";
+
+            return null;
+        });
+
+        setCurrentPage(0);
+
+    }, []);
 
     // ATUALIZAÇÃO APÓS OPERAÇÕES
 
@@ -91,11 +113,15 @@ export default function HomeFollowBoard() {
     });
 
     return (
-        <section className="w-full border-slate-200 ">
+        <section className="w-full border-slate-200">
+
             <div className="bg-white rounded-t-2xl p-5 border-b border-black/20">
                 <h1 className="text-xl">Follow Ups</h1>
-                <p className="text-sm">Próximos atendimentos e pendências</p>
+                <p className="text-sm">
+                    Próximos atendimentos e pendências
+                </p>
             </div>
+
             <FollowBoard
                 showFilters={false}
                 todayCount={todayCount}
@@ -112,6 +138,9 @@ export default function HomeFollowBoard() {
                 onScheduleNext={handleOpenNextFollowUp}
                 onReschedule={handleOpenReschedule}
                 onCancel={handleOpenCancel}
+
+                sortDirection={sortDirection}
+                onSortChange={handleSortChange}
             />
 
             <FollowModal

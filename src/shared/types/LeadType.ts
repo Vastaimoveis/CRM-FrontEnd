@@ -46,6 +46,29 @@ export interface CreateLeadDTO {
   userId?: string;
 }
 
+export interface OpportunityColumnState {
+    leads: Lead[];
+    page: number;
+    totalPages: number;
+    totalElements: number;
+    loading: boolean;
+    loadingMore: boolean;
+}
+
+export type OpportunityStatus =
+    | LeadStatus.ATENDIMENTO
+    | LeadStatus.AGUARDANDO
+    | LeadStatus.VISITA
+    | LeadStatus.NEGOCIACAO
+    | LeadStatus.VENDA;
+
+export type OpportunityColumns = Record<
+    OpportunityStatus,
+    OpportunityColumnState
+>;
+
+
+
 export const STATUS_COLORS: Record<LeadStatus, string> = {
   CADASTRADO: "#6B7280",     // cinza
   ATENDIMENTO: "#3B82F6",    // azul
@@ -55,3 +78,54 @@ export const STATUS_COLORS: Record<LeadStatus, string> = {
   VENDA: "#10B981",          // verde
   ENCERRADO: "#ff1f1f"
 };
+
+export const OPPORTUNITY_STATUSES: OpportunityStatus[] = [
+    LeadStatus.ATENDIMENTO,
+    LeadStatus.AGUARDANDO,
+    LeadStatus.VISITA,
+    LeadStatus.NEGOCIACAO,
+    LeadStatus.VENDA,
+];
+
+export const createInitialOpportunityColumns = (): OpportunityColumns => ({
+    [LeadStatus.ATENDIMENTO]: {
+        leads: [],
+        page: 0,
+        totalPages: 0,
+        totalElements: 0,
+        loading: false,
+        loadingMore: false,
+    },
+    [LeadStatus.AGUARDANDO]: {
+        leads: [],
+        page: 0,
+        totalPages: 0,
+        totalElements: 0,
+        loading: false,
+        loadingMore: false,
+    },
+    [LeadStatus.VISITA]: {
+        leads: [],
+        page: 0,
+        totalPages: 0,
+        totalElements: 0,
+        loading: false,
+        loadingMore: false,
+    },
+    [LeadStatus.NEGOCIACAO]: {
+        leads: [],
+        page: 0,
+        totalPages: 0,
+        totalElements: 0,
+        loading: false,
+        loadingMore: false,
+    },
+    [LeadStatus.VENDA]: {
+        leads: [],
+        page: 0,
+        totalPages: 0,
+        totalElements: 0,
+        loading: false,
+        loadingMore: false,
+    },
+});

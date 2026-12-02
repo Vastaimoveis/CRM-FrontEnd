@@ -1,3 +1,4 @@
+
 import type { Lead } from "@/shared/types/LeadType";
 
 interface Props {
@@ -7,19 +8,43 @@ interface Props {
 
 export default function LeadCard({ lead, onOpenNotes }: Props) {
   return (
-    <div className="w-full border rounded-lg p-2 bg-white flex place-items-center justify-between">
+    <article className="
+      group min-w-0 rounded-xl border border-gray-200
+      bg-white p-3 shadow-sm transition
+      hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md
+    ">
+      <div className="min-w-0">
+        <h3 className="wrap-break-word text-sm font-bold text-gray-900">
+          {lead.nome}
+        </h3>
 
-      <div className="flex flex-col">
-        <strong>{lead.nome}</strong>
-        <p>{lead.email}</p>
-        <p>{lead.telefone}</p>
+        <div className="mt-2 space-y-1">
+          <p className="break-all text-xs text-gray-500">
+            {lead.email || "E-mail não informado"}
+          </p>
+
+          <p className="text-xs text-gray-500">
+            {lead.telefone || "Telefone não informado"}
+          </p>
+        </div>
       </div>
 
-      <button className={`${lead.hasNotes ? "bg-green-700" : "bg-black"}  text-white font-semibold px-3 py-1 rounded-full max-w-30 hover:scale-110 duration-150`}
-        onClick={() => onOpenNotes(lead)}>
-        {lead.hasNotes ? "Visualizar notas" : "adicionar nota"}
-      </button>
-
-    </div>
+      <div className="mt-3 flex justify-end border-t border-gray-100 pt-2">
+        <button
+          onClick={() => onOpenNotes(lead)}
+          className={`
+            rounded-lg px-3 py-2 text-xs font-semibold
+            transition active:scale-95
+            ${
+              lead.hasNotes
+                ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+            }
+          `}
+        >
+          {lead.hasNotes ? "Visualizar notas" : "Adicionar nota"}
+        </button>
+      </div>
+    </article>
   );
 }

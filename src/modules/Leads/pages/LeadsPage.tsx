@@ -8,7 +8,7 @@ import LeadsPreviewModal from "../components/LeadsPreviewModal";
 import LeadsConfirmModal from "../components/LeadsConfirmModal";
 import { useLeadNotes } from "@/app/providers/LeadNote/LeadNoteProvider";
 import Modal from "@/shared/components/leadNotesModal";
-import LeadDatePicker from "../components/LeadsDatePicker";
+import DatePicker from "../../../shared/components/DatePicker/DatePicker";
 import LeadEditModal from "../components/LeadsEditModal";
 import { useLeadsPage } from "../hooks/useLeadsPage";
 import { LeadsReminderPicker } from "../components/LeadsReminderPicker";
@@ -145,7 +145,7 @@ export default function Leads() {
                     lg:justify-end
                 ">
                         <div className="w-full sm:w-auto">
-                            <LeadDatePicker
+                            <DatePicker
                                 startDate={filters.startDate}
                                 endDate={filters.endDate}
                                 onChange={(start, end) => {

@@ -3,11 +3,12 @@ import {
     useCallback,
     useContext,
     useMemo,
+    useRef,
     useState,
     type ReactNode,
 } from "react";
-import type { Lead, LeadPorCorretor } from "@/shared/types/LeadType";
-import { LeadStatus } from "@/shared/types/LeadType";
+import type { Lead, LeadPorCorretor, OpportunityColumns, OpportunityStatus } from "@/shared/types/LeadType";
+import { createInitialOpportunityColumns, LeadStatus } from "@/shared/types/LeadType";
 import { useAuth } from "../Auth/AuthProvider";
 import type { UpdateLeadDto } from "@/services/leads/types/leads";
 import { useToast } from "../Toast/ToastProvider";
@@ -30,7 +31,7 @@ export interface LeadContextType {
     leadsPorCorretor: LeadPorCorretor[];
     loadingLeadsPorCorretor: boolean;
 
-    fetchLeadsPorCorretor: () => Promise<void>;
+    fetchLeadsPorCorretor: (startDate?: string | null, endDate?: string | null) => Promise<void>;
     fetchFilteredLeads: (filters: LeadFilters) => Promise<void | null>;
 
     updateFilters: (partial: Partial<LeadFilters>) => void;
@@ -47,6 +48,14 @@ export interface LeadContextType {
     ) => Promise<Lead | null>
 
     patchLeadCorretor: (id: string, userId: string) => Promise<Lead | null>
+
+    opportunityColumns: OpportunityColumns;
+
+    fetchOpportunityColumns: () => Promise<void>;
+
+    loadMoreOpportunities: (
+        status: OpportunityStatus
+    ) => Promise<void>;
 
     deleteLead: (id: string) => Promise<boolean>;
     handleEdit: (id: string, data: UpdateLeadDto) => Promise<boolean>;
@@ -102,7 +111,8 @@ export function LeadProvider({ children }: { children: ReactNode }) {
 
     const {
         runFetchFilteredLeads,
-        runFetchOportunidade
+        runFetchOportunidade,
+        runFetchOpportunityStatus
     } = useLeadQueries();
 
 
@@ -113,6 +123,126 @@ export function LeadProvider({ children }: { children: ReactNode }) {
         runPatchLeadStatus,
         runUpdateLeadStatus
     } = useLeadMutations();
+
+    const [opportunityColumns, setOpportunityColumns] =
+        useState<OpportunityColumns>(createInitialOpportunityColumns);
+
+    const opportunityRequestIds = useRef<
+        Record<OpportunityStatus, number>
+    >({
+        [LeadStatus.ATENDIMENTO]: 0,
+        [LeadStatus.AGUARDANDO]: 0,
+        [LeadStatus.VISITA]: 0,
+        [LeadStatus.NEGOCIACAO]: 0,
+        [LeadStatus.VENDA]: 0,
+    });
+
+    const opportunityRequestsInProgress = useRef<
+        Record<OpportunityStatus, boolean>
+    >({
+        [LeadStatus.ATENDIMENTO]: false,
+        [LeadStatus.AGUARDANDO]: false,
+        [LeadStatus.VISITA]: false,
+        [LeadStatus.NEGOCIACAO]: false,
+        [LeadStatus.VENDA]: false,
+    });
+
+    
+const fetchOpportunityColumns = useCallback(async () => {
+    if (!requestUser) {
+        console.warn("Usuário ainda não está disponível para buscar oportunidades.");
+        return;
+    }
+
+    const statuses: OpportunityStatus[] = [
+        LeadStatus.ATENDIMENTO,
+        LeadStatus.AGUARDANDO,
+        LeadStatus.VISITA,
+        LeadStatus.NEGOCIACAO,
+        LeadStatus.VENDA,
+    ];
+
+    // Inicia o carregamento independente de cada coluna.
+    setOpportunityColumns((prev) => {
+        const next = { ...prev };
+
+        statuses.forEach((status) => {
+            next[status] = {
+                ...prev[status],
+                leads: [],
+                page: 0,
+                totalPages: 0,
+                totalElements: 0,
+                loading: true,
+                loadingMore: false,
+            };
+        });
+
+        return next;
+    });
+
+    await Promise.all(
+        statuses.map(async (status) => {
+            // Invalida qualquer requisição anterior dessa coluna.
+            const requestId =
+                ++opportunityRequestIds.current[status];
+
+            opportunityRequestsInProgress.current[status] = true;
+
+            try {
+                const response = await runFetchOpportunityStatus({
+                    search: "",
+                    status,
+                    startDate: null,
+                    endDate: null,
+                    page: 0,
+                    userId: null,
+                });
+
+                // Ignora respostas antigas.
+                if (requestId !== opportunityRequestIds.current[status]) {
+                    return;
+                }
+
+                if (!response) return;
+
+                setOpportunityColumns((prev) => ({
+                    ...prev,
+                    [status]: {
+                        leads: response.content,
+                        page: response.number,
+                        totalPages: response.totalPages,
+                        totalElements: response.totalElements,
+                        loading: false,
+                        loadingMore: false,
+                    },
+                }));
+
+            } catch (error) {
+                if (requestId === opportunityRequestIds.current[status]) {
+                    handleError(error);
+                }
+            } finally {
+                if (requestId === opportunityRequestIds.current[status]) {
+                    opportunityRequestsInProgress.current[status] = false;
+
+                    setOpportunityColumns((prev) => ({
+                        ...prev,
+                        [status]: {
+                            ...prev[status],
+                            loading: false,
+                            loadingMore: false,
+                        },
+                    }));
+                }
+            }
+        })
+    );
+}, [
+    requestUser,
+    runFetchOpportunityStatus,
+    handleError,
+]);
 
     const fetchOportunidade = useCallback(async () => {
         setLoading(true);
@@ -129,6 +259,104 @@ export function LeadProvider({ children }: { children: ReactNode }) {
     },
         [handleError, runFetchOportunidade, requestUser]
     )
+
+    const loadMoreOpportunities = useCallback(
+        async (status: OpportunityStatus): Promise<void> => {
+
+            const column = opportunityColumns[status];
+
+            if (
+                !requestUser ||
+                !column ||
+                column.loading ||
+                column.loadingMore ||
+                opportunityRequestsInProgress.current[status] ||
+                column.page + 1 >= column.totalPages
+            ) {
+                return;
+            }
+
+            const nextPage = column.page + 1;
+
+            const requestId =
+                ++opportunityRequestIds.current[status];
+
+            opportunityRequestsInProgress.current[status] = true;
+
+            setOpportunityColumns((prev) => ({
+                ...prev,
+                [status]: {
+                    ...prev[status],
+                    loadingMore: true,
+                },
+            }));
+
+            try {
+                const response = await runFetchOpportunityStatus({
+                    search: "",
+                    status,
+                    startDate: null,
+                    endDate: null,
+                    page: nextPage,
+                    userId: null,
+                });
+
+                if (
+                    !response ||
+                    requestId !== opportunityRequestIds.current[status]
+                ) {
+                    return;
+                }
+
+                setOpportunityColumns((prev) => {
+                    const currentLeads = prev[status].leads;
+
+                    const existingIds = new Set(
+                        currentLeads.map((lead) => lead.id)
+                    );
+
+                    const newLeads = response.content.filter(
+                        (lead) => !existingIds.has(lead.id)
+                    );
+
+                    return {
+                        ...prev,
+                        [status]: {
+                            leads: [...currentLeads, ...newLeads],
+                            page: response.number,
+                            totalPages: response.totalPages,
+                            totalElements: response.totalElements,
+                            loading: false,
+                            loadingMore: false,
+                        },
+                    };
+                });
+
+            } catch (error) {
+                if (requestId === opportunityRequestIds.current[status]) {
+                    handleError(error);
+                }
+            } finally {
+                if (requestId === opportunityRequestIds.current[status]) {
+                    opportunityRequestsInProgress.current[status] = false;
+
+                    setOpportunityColumns((prev) => ({
+                        ...prev,
+                        [status]: {
+                            ...prev[status],
+                            loadingMore: false,
+                        },
+                    }));
+                }
+            }
+        },
+        [
+            opportunityColumns,
+            requestUser,
+            runFetchOpportunityStatus,
+            handleError,
+        ]
+    );
 
     const fetchFilteredLeads = useCallback(
         async (filter: LeadFilters) => {
@@ -204,19 +432,30 @@ export function LeadProvider({ children }: { children: ReactNode }) {
         [runPatchLeadStatus, fetchCountLeads, handleError]
     );
 
-    const fetchLeadsPorCorretor = useCallback(async () => {
-        setLoadingLeadsPorCorretor(true);
+    const fetchLeadsPorCorretor = useCallback(
+        async (
+            startDate?: string | null,
+            endDate?: string | null
+        ) => {
+            setLoadingLeadsPorCorretor(true);
 
-        try {
-            const response = await getLeadsPorCorretor();
+            try {
+                const response = await getLeadsPorCorretor(
+                    startDate,
+                    endDate
+                );
 
-            setLeadsPorCorretor(response);
-        } catch (error) {
-            handleError(error);
-        } finally {
-            setLoadingLeadsPorCorretor(false);
-        }
-    }, [handleError]);
+                setLeadsPorCorretor(response);
+
+            } catch (error) {
+                handleError(error);
+
+            } finally {
+                setLoadingLeadsPorCorretor(false);
+            }
+        },
+        [handleError]
+    );
 
     const patchLeadCorretor = useCallback(
         async (leadId: string, userId: string) => {
@@ -293,50 +532,57 @@ export function LeadProvider({ children }: { children: ReactNode }) {
     }, [runHandleEdit, handleError]);
 
 
-    const value = useMemo(() => (
+    const value = useMemo<LeadContextType>(() => (
         {
             leads,
-            fetchOportunidade,
-            opportunities,
-            fetchFilteredLeads,
+            loading,
             filters,
             setFilters,
             totalPages,
-            loading,
+
+            opportunities,
+            fetchOportunidade,
+
+            opportunityColumns,
+            fetchOpportunityColumns,
+            loadMoreOpportunities,
+
             leadsPorCorretor,
             loadingLeadsPorCorretor,
             fetchLeadsPorCorretor,
+
+            fetchFilteredLeads,
             updateFilters,
             updateLeadStatus,
-            handleDateChange,
-            handleEdit,
             patchLeadStatus,
             patchLeadCorretor,
             deleteLead,
+            handleEdit,
+            handleDateChange,
+
         }
     ), [
         leads,
-        opportunities,
+        loading,
         filters,
         totalPages,
-        loading,
-
-        updateFilters,
-        handleDateChange,
-        patchLeadStatus,
-        patchLeadCorretor,
-        handleEdit,
-        deleteLead,
-
+        opportunities,
+        fetchOportunidade,
+        opportunityColumns,
+        fetchOpportunityColumns,
+        loadMoreOpportunities,
         leadsPorCorretor,
         loadingLeadsPorCorretor,
         fetchLeadsPorCorretor,
-
-        fetchOportunidade,
         fetchFilteredLeads,
-        updateLeadStatus
-    ]
-    )
+        updateFilters,
+        updateLeadStatus,
+        patchLeadStatus,
+        patchLeadCorretor,
+        deleteLead,
+        handleEdit,
+        handleDateChange,
+    ]);
 
     return (
         <LeadContext.Provider

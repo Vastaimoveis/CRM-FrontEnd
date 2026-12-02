@@ -40,8 +40,18 @@ export function useLeadQueries() {
         [requestUser, runPromise]
     );
 
+    const runFetchOpportunityStatus = useCallback(
+        async (filter: LeadFilters) => {
+            if (!requestUser) return null;
+
+            return getFilteredLeads(filter, 15);
+        },
+        [requestUser]
+    );
+
     return {
         runFetchFilteredLeads,
         runFetchOportunidade,
+        runFetchOpportunityStatus,
     };
 }

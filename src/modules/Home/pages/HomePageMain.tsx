@@ -31,13 +31,29 @@ export default function HomeMainPage() {
 
     const [modalOpen, setModalOpen] = useState(false);
 
+    const [leadStartDate, setLeadStartDate] =
+        useState<string | null>(null);
+
+    const [leadEndDate, setLeadEndDate] =
+        useState<string | null>(null);
+
     useEffect(() => {
         if (!user) return;
 
         void fetchStatusCounts();
-        void fetchLeadsPorCorretor();
-    }, [user, fetchStatusCounts, fetchLeadsPorCorretor]);
 
+        void fetchLeadsPorCorretor(
+            leadStartDate,
+            leadEndDate
+        );
+
+    }, [
+        user,
+        fetchStatusCounts,
+        fetchLeadsPorCorretor,
+        leadStartDate,
+        leadEndDate
+    ]);
     return (
         <section className="
             min-h-screen w-full rounded-2xl
@@ -75,6 +91,12 @@ export default function HomeMainPage() {
                         <HomeLeadsByBroker
                             data={leadsPorCorretor}
                             loading={loadingLeadsPorCorretor}
+                            startDate={leadStartDate}
+                            endDate={leadEndDate}
+                            onDateChange={(start, end) => {
+                                setLeadStartDate(start);
+                                setLeadEndDate(end);
+                            }}
                         />
                     </Can>
                 </section>

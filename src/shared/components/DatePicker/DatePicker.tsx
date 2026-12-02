@@ -17,7 +17,7 @@ interface Props {
     ) => void;
 }
 
-export default function LeadDatePicker({
+export default function DatePicker({
     startDate,
     endDate,
     onChange

@@ -136,19 +136,23 @@ export async function patchCorretor(leadId: string, data: LeadCorretorDTO): Prom
     return unwrapApiResponse(response.data);
 }
 
-
 export async function getFilteredLeads(
-    filter: LeadFilters
+    filter: LeadFilters,
+    size?: number
 ): Promise<PageResponse<Lead>> {
     const params = new URLSearchParams();
 
     if (filter.userId) params.append("userId", filter.userId);
-    if (filter.search) params.append("search", filter.search.toString());
+    if (filter.search) params.append("search", filter.search);
     if (filter.status) params.append("status", filter.status);
     if (filter.startDate) params.append("startDate", filter.startDate);
     if (filter.endDate) params.append("endDate", filter.endDate);
 
     params.append("page", String(filter.page));
+
+    if (size !== undefined) {
+        params.append("size", String(size));
+    }
 
     const response = await api.get<ApiResponse<PageResponse<Lead>>>(
         `/leads/filter?${params.toString()}`
@@ -176,10 +180,19 @@ export async function deleteLeadRequest(
     await api.delete(`/leads/${id}`);
 }
 
-export async function getLeadsPorCorretor(): Promise<LeadPorCorretor[]> {
+export async function getLeadsPorCorretor(
+    startDate?: string | null,
+    endDate?: string | null
+): Promise<LeadPorCorretor[]> {
+
     const response = await api.get<
         ApiResponse<LeadPorCorretor[]>
-    >("/leads/por-corretor");
+    >("/leads/por-corretor", {
+        params: {
+            ...(startDate && { startDate }),
+            ...(endDate && { endDate })
+        }
+    });
 
     return unwrapApiResponse(response.data);
 }
