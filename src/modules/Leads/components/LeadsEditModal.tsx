@@ -72,9 +72,11 @@ export default function LeadEditModal({
             return;
         }
 
+        const email = (form.email ?? "").trim();
+        
         if (
-            form.email &&
-            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)
+            email.length > 0 &&
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
         ) {
             showToast("Email inválido", "warning");
             return;
@@ -88,7 +90,7 @@ export default function LeadEditModal({
         const payload: UpdateLeadDto = {
             ...form,
             nome: form.nome.trim(),
-            email: form.email.trim(),
+            email,
         };
 
         const saved = await onSave(lead.id, payload);

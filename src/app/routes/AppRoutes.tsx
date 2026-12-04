@@ -13,6 +13,7 @@ import { PermissionName } from '@/services/permission/permissionTypes'
 import FollowUps from '@/modules/Follow-up/pages/followUpPage'
 import HomePage from '@/modules/Home/HomePage'
 import ScriptPage from '@/modules/Scripts/ScriptPage'
+import AtivarContaPage from '@/modules/AtivarConta/pages/AtivarContaPage'
 
 function App() {
 
@@ -23,6 +24,11 @@ function App() {
           <Route path='/' element={<Login />} />
           <Route path='/login' element={<Login />} />
           <Route path="*" element={<Login />} />
+
+          <Route
+            path="/ativar-conta"
+            element={<AtivarContaPage />}
+          />
           <Route path='/home'
             element={
               <PrivateRoute>
@@ -113,6 +119,7 @@ function App() {
               </PrivateRoute>
             }
           />
+
 
 
         </Routes>

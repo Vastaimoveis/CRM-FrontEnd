@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { createUser, getAllUsers, type CreateUserDTO, updateUser as updateUserService, getCorretores } from "@/services/users/userService";
+import { createUser, getAllUsers, type CreateUserDTO, updateUser as updateUserService, getCorretores, type UpdateUserDTO } from "@/services/users/userService";
 import type { User } from "@/shared/types/UserTypes";
 import capitalizeWords from "@/shared/utils/capitalizeWords";
 import type { FollowUpCorretorOption } from "@/modules/Follow-up/components/followBoard/FollowFilter/FollowFilter";
@@ -12,7 +12,10 @@ interface UserContextType {
     fetchUsers: () => Promise<void>;
     loadCorretores: () => Promise<void>;
     CreateUser: (userDTO: CreateUserDTO) => Promise<void>;
-    updateUser: (user: User) => Promise<void>;
+    updateUser: (
+        userId: string,
+        data: UpdateUserDTO
+    ) => Promise<void>;
     getUserById: (id: string) => User | null;
 }
 
@@ -67,21 +70,25 @@ export function UserProvider({ children }: { children: ReactNode }) {
         }
     }, []);
 
-    const updateUser = useCallback(async (user: User) => {
-        const userUpdated = await updateUserService(user);
-        if (!userUpdated) return;
+    const updateUser = useCallback(async (
+        userId: string,
+        data: UpdateUserDTO
+    ) => {
+        const userUpdated = await updateUserService(userId, data);
+
         setUsers(prev => {
-            if (!prev) return null;
-            return prev?.map(
-                currentUser =>
-                    currentUser.id === userUpdated.id
-                        ? userUpdated
-                        : currentUser)
-        })
-    }, [
-        updateUserService,
-        fetchUsers
-    ])
+            if (!prev) return prev;
+
+            return prev.map(currentUser =>
+                currentUser.id === userUpdated.id
+                    ? {
+                        ...userUpdated,
+                        nome: capitalizeWords(userUpdated.nome)
+                    }
+                    : currentUser
+            );
+        });
+    }, []);
 
 
     const getUserById = useCallback(

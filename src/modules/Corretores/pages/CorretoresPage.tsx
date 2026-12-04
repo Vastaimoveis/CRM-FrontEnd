@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Eye, EyeOff, UserPlus } from "lucide-react";
+import { useEffect, useState } from "react";
+import { UserPlus } from "lucide-react";
 
 import { RegioesEnum } from "@/shared/types/UserTypes";
 import { useHooksCorretores } from "../hooks/useHooksCorretores";
@@ -9,56 +9,44 @@ import capitalizeWords from "@/shared/utils/capitalizeWords";
 
 import { useToast } from "@/app/providers/Toast/ToastProvider";
 import { useUsers } from "@/app/providers/User/UserProvider";
-import { useRole } from "@/app/providers/Role/RoleProvider";
 
-import { SYSTEM_ROLES } from "@/services/roles/roleTypes";
 import { PermissionName } from "@/services/permission/permissionTypes";
 import { Can } from "@/shared/components/Can";
 
+import {
+    createInvitation,
+    type CreateInvitationResponseDTO
+} from "@/services/users/userService";
+
 import { UserTable } from "../components/CorretoresTable";
+import InvitationSuccessModal from "../components/CorretoresInvitationModal";
 
 export default function CorretoresPage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [showPassword, setShowPassword] = useState(false);
+
+    const [invitationResult, setInvitationResult] =
+        useState<CreateInvitationResponseDTO | null>(null);
 
     const { showToast } = useToast();
-    const { roles, loadRoles } = useRole();
 
     const {
         form,
-        setForm,
         handleChange,
         loading,
         resetForm,
         setLoading
     } = useHooksCorretores();
 
-    const { users, CreateUser, fetchUsers } = useUsers();
-
-    const corretorRole = useMemo(
-        () => roles.find(role => role.name === SYSTEM_ROLES.CORRETOR),
-        [roles]
-    );
+    const { users, fetchUsers, updateUser } = useUsers();
 
     useEffect(() => {
         void fetchUsers();
-        void loadRoles();
-    }, [fetchUsers, loadRoles]);
-
-    useEffect(() => {
-        if (!corretorRole) return;
-
-        setForm(prev => ({
-            ...prev,
-            role: corretorRole.id
-        }));
-    }, [corretorRole, setForm]);
+    }, [fetchUsers]);
 
     function handleClose() {
         if (loading) return;
 
         setIsModalOpen(false);
-        setShowPassword(false);
         resetForm();
     }
 
@@ -70,35 +58,39 @@ export default function CorretoresPage() {
             return;
         }
 
-        if (!corretorRole) {
-            showToast("Cargo de corretor não encontrado", "error");
+        if (!form.email.trim()) {
+            showToast("Informe o e-mail do corretor", "error");
             return;
         }
 
         setLoading(true);
 
         try {
-            const userData = {
-                ...form,
+            const invitationData = {
                 nome: capitalizeWords(form.nome.trim()),
-                role: corretorRole.id,
-                regiao: form.regiao || RegioesEnum.CURITIBA
+                email: form.email.trim().toLowerCase(),
+                telefone: form.telefone.trim(),
+                regiaoCorretor: form.regiao || RegioesEnum.CURITIBA
             };
 
-            await CreateUser(userData);
+            const result = await createInvitation(invitationData);
 
-            await fetchUsers();
+            // Guarda a resposta antes de fechar o modal de cadastro.
+            setInvitationResult(result);
 
-            resetForm();
             setIsModalOpen(false);
-            setShowPassword(false);
+            resetForm();
 
-            showToast("Corretor criado com sucesso", "success");
+            showToast("Convite criado com sucesso!", "success");
         } catch {
-            showToast("Erro ao criar corretor", "error");
+            showToast("Erro ao criar convite", "error");
         } finally {
             setLoading(false);
         }
+    }
+
+    function handleCloseInvitation() {
+        setInvitationResult(null);
     }
 
     return (
@@ -175,12 +167,20 @@ export default function CorretoresPage() {
                                 </p>
                             </div>
                         ) : (
-                            <UserTable users={users} />
+                            <UserTable
+                                users={users}
+                                onUpdateUser={(userId, data, roleId) =>
+                                    updateUser(userId, {
+                                        ...data,
+                                        role: roleId
+                                    })
+                                }
+                            />
                         )}
                     </section>
                 </div>
 
-                {/* MODAL DE CADASTRO */}
+                {/* MODAL DE CRIAÇÃO DO CONVITE */}
                 {isModalOpen && (
                     <div
                         className="
@@ -213,11 +213,11 @@ export default function CorretoresPage() {
                                     id="new-broker-title"
                                     className="text-lg font-semibold text-slate-900"
                                 >
-                                    Novo corretor
+                                    Convidar corretor
                                 </h2>
 
                                 <p className="mt-1 text-sm text-slate-500">
-                                    Preencha os dados para cadastrar um novo usuário.
+                                    Preencha os dados para gerar um link de ativação.
                                 </p>
                             </header>
 
@@ -290,6 +290,7 @@ export default function CorretoresPage() {
                                             placeholder="email@exemplo.com"
                                             value={form.email}
                                             onChange={handleChange}
+                                            required
                                             className="
                                                 w-full rounded-lg border
                                                 border-slate-300 px-3 py-2.5
@@ -299,49 +300,6 @@ export default function CorretoresPage() {
                                                 focus:ring-2 focus:ring-slate-900/10
                                             "
                                         />
-                                    </div>
-
-                                    {/* SENHA */}
-                                    <div>
-                                        <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                                            Senha
-                                        </label>
-
-                                        <div className="relative">
-                                            <input
-                                                type={showPassword ? "text" : "password"}
-                                                name="password"
-                                                placeholder="Digite uma senha"
-                                                value={form.password}
-                                                onChange={handleChange}
-                                                className="
-                                                    w-full rounded-lg border
-                                                    border-slate-300 px-3 py-2.5 pr-11
-                                                    text-sm outline-none
-                                                    transition
-                                                    focus:border-slate-900
-                                                    focus:ring-2 focus:ring-slate-900/10
-                                                "
-                                            />
-
-                                            <button
-                                                type="button"
-                                                onClick={() => setShowPassword(prev => !prev)}
-                                                className="
-                                                    absolute right-3 top-1/2
-                                                    -translate-y-1/2
-                                                    text-slate-400
-                                                    transition hover:text-slate-700
-                                                "
-                                                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                                            >
-                                                {showPassword ? (
-                                                    <EyeOff size={18} />
-                                                ) : (
-                                                    <Eye size={18} />
-                                                )}
-                                            </button>
-                                        </div>
                                     </div>
 
                                     {/* CARGO FIXO */}
@@ -367,7 +325,8 @@ export default function CorretoresPage() {
 
                                         <select
                                             name="regiao"
-                                            value={form.regiao}
+                                            value={form.regiao || RegioesEnum.CURITIBA}
+                                            onChange={handleChange}
                                             className="
                                                 w-full rounded-lg border
                                                 border-slate-300 bg-white
@@ -382,6 +341,12 @@ export default function CorretoresPage() {
                                             </option>
                                         </select>
                                     </div>
+
+                                    <p className="rounded-lg border border-blue-100 bg-blue-50 p-3 text-xs text-blue-800">
+                                        O corretor receberá um link para ativar
+                                        sua conta e cadastrar a própria senha.
+                                        O convite terá validade de 24 horas.
+                                    </p>
                                 </div>
 
                                 {/* AÇÕES */}
@@ -408,7 +373,7 @@ export default function CorretoresPage() {
 
                                     <button
                                         type="submit"
-                                        disabled={loading || !corretorRole}
+                                        disabled={loading}
                                         className="
                                             rounded-lg bg-slate-900
                                             px-5 py-2.5 text-sm font-semibold
@@ -418,12 +383,20 @@ export default function CorretoresPage() {
                                             disabled:opacity-50
                                         "
                                     >
-                                        {loading ? "Salvando..." : "Cadastrar corretor"}
+                                        {loading ? "Criando convite..." : "Criar convite"}
                                     </button>
                                 </footer>
                             </form>
                         </section>
                     </div>
+                )}
+
+                {/* MODAL DE CONFIRMAÇÃO */}
+                {invitationResult && (
+                    <InvitationSuccessModal
+                        invitation={invitationResult}
+                        onClose={handleCloseInvitation}
+                    />
                 )}
             </main>
         </Can>

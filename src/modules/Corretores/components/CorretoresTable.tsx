@@ -4,19 +4,22 @@ import { MoreVertical, Phone, Mail, MapPin, Briefcase } from "lucide-react";
 import type { User } from "@/shared/types/UserTypes";
 import capitalizeWords from "@/shared/utils/capitalizeWords";
 
-import CorretorModal, { type ModalView } from "./CorretorModal";
+import CorretorModal, { type EditableUser, type ModalView } from "./CorretorModal";
 
-interface Props {
+interface UserTableProps {
     users: User[];
+    onUpdateUser: (
+        userId: string,
+        data: EditableUser,
+        roleId: string
+    ) => Promise<void>;
 }
-
-export function UserTable({ users }: Props) {
+export function UserTable({ users, onUpdateUser }: UserTableProps) {
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
-    const [modalView, setModalView] = useState<ModalView>("menu");
-
+    const [modalView, setModalView] = useState<ModalView>("profile");
     function handleSelectUser(user: User) {
         setSelectedUser(user);
-        setModalView("menu");
+        setModalView("profile");
     }
 
     return (
@@ -178,6 +181,7 @@ export function UserTable({ users }: Props) {
                     setSelectedUser={setSelectedUser}
                     modalView={modalView}
                     setModalView={setModalView}
+                    onUpdateUser={onUpdateUser}
                 />
             )}
         </>
