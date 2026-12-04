@@ -14,6 +14,7 @@ interface UserTableProps {
         data: EditableUser,
         roleId: string
     ) => Promise<void>;
+    onDeleteUser: (userId: string) => Promise<void>;
 }
 
 function UserTableSkeleton() {
@@ -74,7 +75,7 @@ function UserTableSkeleton() {
     );
 }
 
-export function UserTable({ users, isLoading, onUpdateUser }: UserTableProps) {
+export function UserTable({ users, isLoading, onUpdateUser, onDeleteUser }: UserTableProps) {
     const [selectedUser, setSelectedUser] = useState<User | null>(null);
     const [modalView, setModalView] = useState<ModalView>("profile");
     function handleSelectUser(user: User) {
@@ -244,6 +245,7 @@ export function UserTable({ users, isLoading, onUpdateUser }: UserTableProps) {
                     modalView={modalView}
                     setModalView={setModalView}
                     onUpdateUser={onUpdateUser}
+                    onDeleteUser={onDeleteUser}
                 />
             )}
         </>

@@ -33,13 +33,13 @@ interface Props {
     modalView: ModalView;
     setModalView: Dispatch<SetStateAction<ModalView>>;
 
-    onUpdateUser?: (
+    onUpdateUser: (
         userId: string,
         data: EditableUser,
         roleId: string
     ) => Promise<void>;
 
-    onDeleteUser?: (userId: string) => Promise<void>;
+    onDeleteUser: (userId: string) => Promise<void>;
 }
 
 const inputClass = `
@@ -72,6 +72,9 @@ export default function CorretorModal({
 
     const [loading, setLoading] = useState(false);
 
+    const DELETE_CONFIRMATION = "EXCLUIR USUÁRIO";
+    const [deleteConfirmation, setDeleteConfirmation] = useState("");
+
     useEffect(() => {
         setForm({
             nome: selectedUser.nome ?? "",
@@ -81,6 +84,12 @@ export default function CorretorModal({
             password: ""
         });
     }, [selectedUser]);
+
+    useEffect(() => {
+        if (modalView !== "delete") {
+            setDeleteConfirmation("");
+        }
+    }, [modalView]);
 
     function handleClose() {
         if (loading) return;
@@ -144,8 +153,8 @@ export default function CorretorModal({
     }
 
     async function handleDelete() {
-        if (!onDeleteUser) {
-            showToast("Exclusão ainda não está conectada à API", "error");
+        if (deleteConfirmation.trim() !== DELETE_CONFIRMATION) {
+            showToast("Digite a frase de confirmação corretamente", "error");
             return;
         }
 
@@ -154,12 +163,13 @@ export default function CorretorModal({
         try {
             await onDeleteUser(selectedUser.id);
 
-            showToast("Corretor excluído com sucesso", "success");
+            showToast("Usuário excluído com sucesso", "success");
 
             setSelectedUser(null);
             setModalView("profile");
-        } catch {
-            showToast("Erro ao excluir corretor", "error");
+        } catch (error) {
+            console.error("Erro ao excluir usuário:", error);
+            showToast("Erro ao excluir usuário", "error");
         } finally {
             setLoading(false);
         }
@@ -489,17 +499,17 @@ export default function CorretorModal({
                     {modalView === "delete" && (
                         <div className="space-y-4">
                             <div className="
-                                flex items-start gap-3
-                                rounded-xl border border-red-100
-                                bg-red-50 p-4
-                            ">
+            flex items-start gap-3
+            rounded-xl border border-red-100
+            bg-red-50 p-4
+        ">
                                 <div className="rounded-lg bg-red-100 p-2 text-red-600">
                                     <Trash2 size={19} />
                                 </div>
 
                                 <div>
                                     <h3 className="text-sm font-semibold text-red-800">
-                                        Deseja realmente excluir este corretor?
+                                        Deseja realmente excluir este usuário?
                                     </h3>
 
                                     <p className="mt-1 text-sm text-red-700">
@@ -512,9 +522,32 @@ export default function CorretorModal({
                             </div>
 
                             <p className="text-xs text-slate-500">
-                                Antes de confirmar, verifique se existem leads,
-                                atendimentos ou outros registros vinculados.
+                                Verifique se existem leads, atendimentos ou outros
+                                registros vinculados antes de continuar.
                             </p>
+
+                            <div>
+                                <label className={labelClass}>
+                                    Digite <strong>{DELETE_CONFIRMATION}</strong> para confirmar:
+                                </label>
+
+                                <input
+                                    type="text"
+                                    value={deleteConfirmation}
+                                    onChange={e => setDeleteConfirmation(e.target.value)}
+                                    placeholder="EXCLUIR USUÁRIO"
+                                    disabled={loading}
+                                    className={inputClass}
+                                    autoComplete="off"
+                                />
+
+                                {deleteConfirmation.length > 0 &&
+                                    deleteConfirmation.trim() !== DELETE_CONFIRMATION && (
+                                        <p className="mt-1 text-xs text-red-600">
+                                            A frase digitada não corresponde à confirmação.
+                                        </p>
+                                    )}
+                            </div>
                         </div>
                     )}
                 </div>
@@ -562,13 +595,16 @@ export default function CorretorModal({
                             <button
                                 type="button"
                                 onClick={handleDelete}
-                                disabled={loading}
+                                disabled={
+                                    loading ||
+                                    deleteConfirmation.trim() !== DELETE_CONFIRMATION
+                                }
                                 className="
-                                    rounded-lg bg-red-600
-                                    px-5 py-2.5 text-sm font-semibold
-                                    text-white transition hover:bg-red-700
-                                    disabled:cursor-not-allowed disabled:opacity-50
-                                "
+            rounded-lg bg-red-600
+            px-5 py-2.5 text-sm font-semibold
+            text-white transition hover:bg-red-700
+            disabled:cursor-not-allowed disabled:opacity-50
+        "
                             >
                                 {loading ? "Excluindo..." : "Confirmar exclusão"}
                             </button>

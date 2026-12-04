@@ -8,7 +8,7 @@ interface LeadChangeUserModalProps {
     lead: Lead;
     users: User[] | null;
     onClose: () => void;
-    onSave: (leadId: string, userId: string) => Promise<void>;
+    onSave: (leadId: string, userId: string, user: User) => Promise<void>;
 }
 
 export default function LeadChangeUserModal({
@@ -22,36 +22,35 @@ export default function LeadChangeUserModal({
     const { getUserById, fetchUsers } = useUsers();
     const { isCorretor } = useAuth();
     const currentUser = getUserById(lead.userId);
+
     const filteredUsers = useMemo(() => {
         const value = search.toLowerCase();
 
         return users?.filter(
             (user) =>
-                user.nome.toLowerCase().includes(value) ||
-                user.email.toLowerCase().includes(value)
-        );
-    }, [users, search]);
+                user.id !== lead.userId &&
+                (
+                    user.nome.toLowerCase().includes(value) ||
+                    user.email.toLowerCase().includes(value)
+                )
+        ) ?? [];
+    }, [users, search, lead.userId]);
 
     const handleSave = async () => {
         if (!selectedUser) return;
 
-        await onSave(lead.id, selectedUser.id);
+        if (selectedUser.id === lead.userId) return;
+
+        await onSave(lead.id, selectedUser.id, selectedUser);
 
         onClose();
     };
 
-        useEffect(() => {
-            if(isCorretor) return;
-    
-            async function load() {
-                try {
-                    await fetchUsers();
-                } finally {
-                }
-            }
-    
-            load();
-        }, [fetchUsers]);
+    useEffect(() => {
+        if (isCorretor) return;
+
+        fetchUsers();
+    }, [isCorretor, fetchUsers]);
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
@@ -81,7 +80,7 @@ export default function LeadChangeUserModal({
                     />
 
                     <div className="max-h-72 overflow-y-auto rounded-md border">
-                        {filteredUsers ? (
+                        {filteredUsers.length > 0 ? (
                             filteredUsers.map((user) => (
                                 <button
                                     key={user.id}
@@ -93,19 +92,12 @@ export default function LeadChangeUserModal({
                                         }`}
                                 >
                                     <div>
-                                        <p className="font-medium">
-                                            {user.nome}
-                                        </p>
-
-                                        <p className="text-sm text-gray-500">
-                                            {user.email}
-                                        </p>
+                                        <p className="font-medium">{user.nome}</p>
+                                        <p className="text-sm text-gray-500">{user.email}</p>
                                     </div>
 
                                     {selectedUser?.id === user.id && (
-                                        <span className="text-blue-600 font-semibold">
-                                            ✓
-                                        </span>
+                                        <span className="font-semibold text-blue-600">✓</span>
                                     )}
                                 </button>
                             ))

@@ -107,3 +107,7 @@ export async function createInvitation(
 
     return response.data;
 }
+
+export async function deleteUserService(userId: string): Promise<void> {
+    await api.delete(`/users/${userId}`);
+}

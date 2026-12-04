@@ -37,7 +37,7 @@ export default function CorretoresPage() {
         setLoading
     } = useHooksCorretores();
 
-    const { users, fetchUsers, updateUser } = useUsers();
+    const { users, fetchUsers, updateUser, DeleteUser } = useUsers();
 
     useEffect(() => {
         void fetchUsers();
@@ -176,6 +176,7 @@ export default function CorretoresPage() {
                                         role: roleId
                                     })
                                 }
+                                onDeleteUser={DeleteUser}
                             />
                         )}
                     </section>

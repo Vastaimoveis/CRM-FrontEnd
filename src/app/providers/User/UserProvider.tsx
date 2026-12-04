@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { createUser, getAllUsers, type CreateUserDTO, updateUser as updateUserService, getCorretores, type UpdateUserDTO } from "@/services/users/userService";
+import { createUser, getAllUsers, type CreateUserDTO, updateUser as updateUserService, getCorretores, type UpdateUserDTO, deleteUserService } from "@/services/users/userService";
 import type { User } from "@/shared/types/UserTypes";
 import capitalizeWords from "@/shared/utils/capitalizeWords";
 import type { FollowUpCorretorOption } from "@/modules/Follow-up/components/followBoard/FollowFilter/FollowFilter";
@@ -17,6 +17,7 @@ interface UserContextType {
         data: UpdateUserDTO
     ) => Promise<void>;
     getUserById: (id: string) => User | null;
+    DeleteUser: (userId: string) => Promise<void>;
 }
 
 const UserContext = createContext<UserContextType | null>(null);
@@ -118,6 +119,17 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
     }, [fetchUsers]);
 
+    const DeleteUser = useCallback(async (userId: string) => {
+        await deleteUserService(userId);
+
+        setUsers(prev =>
+            prev?.filter(user => user.id !== userId) ?? null
+        );
+
+        setCorretores(prev =>
+            prev.filter(corretor => corretor.id !== userId)
+        );
+    }, []);
 
     const value = useMemo(() => ({
         CreateUser,
@@ -128,7 +140,8 @@ export function UserProvider({ children }: { children: ReactNode }) {
         setUsers,
         updateUser,
         users,
-        loading
+        loading,
+        DeleteUser
     }), [
         CreateUser,
         corretores,
@@ -138,7 +151,8 @@ export function UserProvider({ children }: { children: ReactNode }) {
         setUsers,
         updateUser,
         users,
-        loading
+        loading,
+        DeleteUser
     ])
 
     return (
@@ -149,6 +163,8 @@ export function UserProvider({ children }: { children: ReactNode }) {
         </UserContext.Provider>
     )
 }
+
+
 
 export function useUsers() {
     const context = useContext(UserContext);

@@ -9,6 +9,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useDebounce } from "./useLeadDebounce";
 import { SYSTEM_ROLES } from "@/services/roles/roleTypes";
 import { useFollowUp } from "@/app/providers/FollowUp/FollowUpProvider";
+import type { User } from "@/shared/types/UserTypes";
+import { useUsers } from "@/app/providers/User/UserProvider";
 
 export function useLeadsPage() {
     const {
@@ -23,7 +25,9 @@ export function useLeadsPage() {
         totalPages,
     } = useLeads();
 
-    const {followUpClone} = useFollowUp();
+    const { followUpClone } = useFollowUp();
+
+    const { users } = useUsers();
 
     const [previewType, setPreviewType] = useState<"export" | "import" | null>(null);
     const { showToast } = useToast();
@@ -155,21 +159,72 @@ export function useLeadsPage() {
     // Alterar corretor
     const handleSend = useCallback(async (
         leadId: string,
-        userId: string
+        userId: string,
+        newUser: User
     ) => {
         try {
+            // Recupera o Lead antes da alteração.
+            const lead = leads.find(item => item.id === leadId);
+
+            if (!lead) {
+                showToast("Lead não encontrado", "error");
+                return;
+            }
+
+            // Evita registrar transferência para o mesmo corretor.
+            if (lead.userId === userId) {
+                showToast("Este Lead já pertence a este corretor", "warning");
+                return;
+            }
+
+            // Identifica o corretor anterior.
+            const previousUser = users?.find(
+                item => item.id === lead.userId
+            );
+
+            // Altera o responsável.
             const result = await patchLeadCorretor(leadId, userId);
+
             if (!result) return;
-            const clonedFollowUp = await followUpClone({id: leadId});
-            if(!clonedFollowUp) return;
+
+            // Registra a transferência no histórico do Lead.
+            const note = `Lead enviado de ${previousUser?.nome ?? "corretor anterior"
+                } para ${newUser.nome}.`;
+
+            await createLeadNote({
+                leadId,
+                note
+            });
+
+            // Clona o Follow-up para o novo responsável.
+            const clonedFollowUp = await followUpClone({
+                id: leadId
+            });
+
+            if (!clonedFollowUp) {
+                showToast(
+                    "Corretor alterado e nota registrada, mas houve um erro ao transferir o Follow-up",
+                    "error"
+                );
+                setSendModal(null);
+                return;
+            }
 
             showToast("Corretor alterado com sucesso", "success");
             setSendModal(null);
-        } catch (e) {
-            
-        }
-    }, [patchLeadCorretor, showToast]);
 
+        } catch (error) {
+            console.error("Erro ao transferir Lead:", error);
+            showToast("Erro ao transferir Lead", "error");
+        }
+    }, [
+        leads,
+        users,
+        patchLeadCorretor,
+        followUpClone,
+        createLeadNote,
+        showToast
+    ]);
     const openSendModal = useCallback((lead: Lead) => {
         setSendModal(lead);
     }, []);
