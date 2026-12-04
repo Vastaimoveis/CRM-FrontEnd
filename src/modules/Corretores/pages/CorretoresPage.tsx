@@ -169,6 +169,7 @@ export default function CorretoresPage() {
                         ) : (
                             <UserTable
                                 users={users}
+                                isLoading={loading}
                                 onUpdateUser={(userId, data, roleId) =>
                                     updateUser(userId, {
                                         ...data,
