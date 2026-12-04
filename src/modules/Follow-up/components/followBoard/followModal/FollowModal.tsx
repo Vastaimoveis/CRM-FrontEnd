@@ -112,10 +112,9 @@ export default function FollowModal({
 
     if (!followUp) return null;
 
-    async function handleSubmit(
-        e: FormEvent<HTMLFormElement>
-    ) {
+    async function handleSubmit(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
+
         if (!followUp || loading || submittingRef.current) return;
 
         const texto = observacao.trim();
@@ -147,13 +146,12 @@ export default function FollowModal({
 
         setError(null);
         submittingRef.current = true;
+
         try {
             await onConfirm({
                 antigoId: followUp.id,
                 observacao: texto,
-                ...(mode === "reschedule"
-                    ? { proximoContato }
-                    : {})
+                ...(mode === "reschedule" ? { proximoContato } : {})
             });
 
         } catch (err) {
@@ -162,6 +160,10 @@ export default function FollowModal({
                     ? err.message
                     : "Não foi possível concluir a operação."
             );
+
+        } finally {
+            // Libera o botão após sucesso ou falha.
+            submittingRef.current = false;
         }
     }
 
