@@ -16,9 +16,10 @@ interface LeadNotesContextType {
     saving: boolean;
     setNewNote: React.Dispatch<React.SetStateAction<string>>;
 
+    
     openNotes: (lead: Lead) => Promise<void>;
     closeNotes: () => void;
-    addNote: () => Promise<void>;
+    addNote: () => Promise<boolean>;
     createNewLeadNote: (
         data: LeadNoteRequest
     ) => Promise<void>;
@@ -102,47 +103,41 @@ export function LeadNotesProvider({ children }: { children: ReactNode }) {
 
 
 
-    const addNote = useCallback(async () => {
+    const addNote = useCallback(async (): Promise<boolean> => {
+    if (!selectedLead || !newNote.trim()) {
+        return false;
+    }
 
-        console.log(newNote)
-        console.log(selectedLead)
+    setSaving(true);
 
-        if (!selectedLead || !newNote.trim()) {
-            console.log("hello")
-            return;
-        }
+    try {
+        await runLockCreateNote(async () => {
+            const dto: LeadNoteRequest = {
+                leadId: selectedLead.id,
+                note: newNote.trim(),
+            };
 
-        setSaving(true);
+            await createLeadNote(dto);
 
-        try {
-            runLockCreateNote(async () => {
-                const dto: LeadNoteRequest = {
-                    leadId: selectedLead.id,
-                    note: newNote.trim(),
-                };
+            setNewNote("");
 
-                await createLeadNote(dto);
+            return true;
+        });
 
-                await fetchLeadNotesByLead(
-                    selectedLead.id,
-                    0
-                );
+        await fetchLeadNotesByLead(selectedLead.id, 0);
 
-                setNewNote("");
-            })
-        } finally {
-            setSaving(false);
+        return true;
 
-        }
-    }, [
-        selectedLead,
-        setSaving,
-        createLeadNote,
-        fetchLeadNotesByLead,
-        setNewNote,
-        newNote,
-
-    ])
+    } finally {
+        setSaving(false);
+    }
+}, [
+    selectedLead,
+    newNote,
+    runLockCreateNote,
+    createLeadNote,
+    fetchLeadNotesByLead,
+]);
 
     const value = useMemo(() => ({
         leadNotes,

@@ -30,7 +30,7 @@ export interface LeadContextType {
     opportunities: Lead[];
     leadsPorCorretor: LeadPorCorretor[];
     loadingLeadsPorCorretor: boolean;
-
+    markLeadAsHavingNotes: (leadId: string) => void;
     fetchLeadsPorCorretor: (startDate?: string | null, endDate?: string | null) => Promise<void>;
     fetchFilteredLeads: (filters: LeadFilters) => Promise<void | null>;
 
@@ -147,102 +147,102 @@ export function LeadProvider({ children }: { children: ReactNode }) {
         [LeadStatus.VENDA]: false,
     });
 
-    
-const fetchOpportunityColumns = useCallback(async () => {
-    if (!requestUser) {
-        console.warn("Usuário ainda não está disponível para buscar oportunidades.");
-        return;
-    }
 
-    const statuses: OpportunityStatus[] = [
-        LeadStatus.ATENDIMENTO,
-        LeadStatus.AGUARDANDO,
-        LeadStatus.VISITA,
-        LeadStatus.NEGOCIACAO,
-        LeadStatus.VENDA,
-    ];
+    const fetchOpportunityColumns = useCallback(async () => {
+        if (!requestUser) {
+            console.warn("Usuário ainda não está disponível para buscar oportunidades.");
+            return;
+        }
 
-    // Inicia o carregamento independente de cada coluna.
-    setOpportunityColumns((prev) => {
-        const next = { ...prev };
+        const statuses: OpportunityStatus[] = [
+            LeadStatus.ATENDIMENTO,
+            LeadStatus.AGUARDANDO,
+            LeadStatus.VISITA,
+            LeadStatus.NEGOCIACAO,
+            LeadStatus.VENDA,
+        ];
 
-        statuses.forEach((status) => {
-            next[status] = {
-                ...prev[status],
-                leads: [],
-                page: 0,
-                totalPages: 0,
-                totalElements: 0,
-                loading: true,
-                loadingMore: false,
-            };
+        // Inicia o carregamento independente de cada coluna.
+        setOpportunityColumns((prev) => {
+            const next = { ...prev };
+
+            statuses.forEach((status) => {
+                next[status] = {
+                    ...prev[status],
+                    leads: [],
+                    page: 0,
+                    totalPages: 0,
+                    totalElements: 0,
+                    loading: true,
+                    loadingMore: false,
+                };
+            });
+
+            return next;
         });
 
-        return next;
-    });
+        await Promise.all(
+            statuses.map(async (status) => {
+                // Invalida qualquer requisição anterior dessa coluna.
+                const requestId =
+                    ++opportunityRequestIds.current[status];
 
-    await Promise.all(
-        statuses.map(async (status) => {
-            // Invalida qualquer requisição anterior dessa coluna.
-            const requestId =
-                ++opportunityRequestIds.current[status];
+                opportunityRequestsInProgress.current[status] = true;
 
-            opportunityRequestsInProgress.current[status] = true;
+                try {
+                    const response = await runFetchOpportunityStatus({
+                        search: "",
+                        status,
+                        startDate: null,
+                        endDate: null,
+                        page: 0,
+                        userId: null,
+                    });
 
-            try {
-                const response = await runFetchOpportunityStatus({
-                    search: "",
-                    status,
-                    startDate: null,
-                    endDate: null,
-                    page: 0,
-                    userId: null,
-                });
+                    // Ignora respostas antigas.
+                    if (requestId !== opportunityRequestIds.current[status]) {
+                        return;
+                    }
 
-                // Ignora respostas antigas.
-                if (requestId !== opportunityRequestIds.current[status]) {
-                    return;
-                }
-
-                if (!response) return;
-
-                setOpportunityColumns((prev) => ({
-                    ...prev,
-                    [status]: {
-                        leads: response.content,
-                        page: response.number,
-                        totalPages: response.totalPages,
-                        totalElements: response.totalElements,
-                        loading: false,
-                        loadingMore: false,
-                    },
-                }));
-
-            } catch (error) {
-                if (requestId === opportunityRequestIds.current[status]) {
-                    handleError(error);
-                }
-            } finally {
-                if (requestId === opportunityRequestIds.current[status]) {
-                    opportunityRequestsInProgress.current[status] = false;
+                    if (!response) return;
 
                     setOpportunityColumns((prev) => ({
                         ...prev,
                         [status]: {
-                            ...prev[status],
+                            leads: response.content,
+                            page: response.number,
+                            totalPages: response.totalPages,
+                            totalElements: response.totalElements,
                             loading: false,
                             loadingMore: false,
                         },
                     }));
+
+                } catch (error) {
+                    if (requestId === opportunityRequestIds.current[status]) {
+                        handleError(error);
+                    }
+                } finally {
+                    if (requestId === opportunityRequestIds.current[status]) {
+                        opportunityRequestsInProgress.current[status] = false;
+
+                        setOpportunityColumns((prev) => ({
+                            ...prev,
+                            [status]: {
+                                ...prev[status],
+                                loading: false,
+                                loadingMore: false,
+                            },
+                        }));
+                    }
                 }
-            }
-        })
-    );
-}, [
-    requestUser,
-    runFetchOpportunityStatus,
-    handleError,
-]);
+            })
+        );
+    }, [
+        requestUser,
+        runFetchOpportunityStatus,
+        handleError,
+    ]);
 
     const fetchOportunidade = useCallback(async () => {
         setLoading(true);
@@ -259,6 +259,16 @@ const fetchOpportunityColumns = useCallback(async () => {
     },
         [handleError, runFetchOportunidade, requestUser]
     )
+
+    const markLeadAsHavingNotes = useCallback((leadId: string) => {
+        setLeads(prev =>
+            prev.map(lead =>
+                lead.id === leadId
+                    ? { ...lead, hasNotes: true }
+                    : lead
+            )
+        );
+    }, []);
 
     const loadMoreOpportunities = useCallback(
         async (status: OpportunityStatus): Promise<void> => {
@@ -550,7 +560,7 @@ const fetchOpportunityColumns = useCallback(async () => {
             leadsPorCorretor,
             loadingLeadsPorCorretor,
             fetchLeadsPorCorretor,
-
+            markLeadAsHavingNotes,
             fetchFilteredLeads,
             updateFilters,
             updateLeadStatus,
@@ -573,6 +583,7 @@ const fetchOpportunityColumns = useCallback(async () => {
         loadMoreOpportunities,
         leadsPorCorretor,
         loadingLeadsPorCorretor,
+        markLeadAsHavingNotes,
         fetchLeadsPorCorretor,
         fetchFilteredLeads,
         updateFilters,

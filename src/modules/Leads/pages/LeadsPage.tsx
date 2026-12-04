@@ -47,7 +47,7 @@ export default function Leads() {
         updateFilters,
     } = useLeadsPage();
 
-    const { loading } = useLeads();
+    const { loading, markLeadAsHavingNotes } = useLeads();
 
     const {
         leadNotes,
@@ -82,6 +82,18 @@ export default function Leads() {
             page: 0
         });
     };
+
+    async function handleAddNote() {
+        if (!selectedLead) return;
+
+        const leadId = selectedLead.id;
+
+        const success = await addNote();
+
+        if (success) {
+            markLeadAsHavingNotes(leadId);
+        }
+    }
 
     useEffect(() => {
         if (!canFilterByCorretor) return;
@@ -300,7 +312,7 @@ export default function Leads() {
 
                                     <div className="flex justify-between">
                                         <button
-                                            onClick={addNote}
+                                            onClick={handleAddNote}
                                             disabled={saving}
                                             className="mt-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
                                         >
