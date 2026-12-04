@@ -1,5 +1,5 @@
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AlertTriangle, History, X } from "lucide-react";
 
 import type { FollowUp } from "@/shared/types/followUpTypes";
@@ -78,7 +78,7 @@ export default function FollowModal({
     const [proximoContato, setProximoContato] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [historyOpen, setHistoryOpen] = useState(false);
-
+    const submittingRef = useRef(false);
     const config = modalConfig[mode];
 
     useEffect(() => {
@@ -116,8 +116,7 @@ export default function FollowModal({
         e: FormEvent<HTMLFormElement>
     ) {
         e.preventDefault();
-
-        if (!followUp || loading) return;
+        if (!followUp || loading || submittingRef.current) return;
 
         const texto = observacao.trim();
 
@@ -147,7 +146,7 @@ export default function FollowModal({
         }
 
         setError(null);
-
+        submittingRef.current = true;
         try {
             await onConfirm({
                 antigoId: followUp.id,
@@ -379,7 +378,7 @@ export default function FollowModal({
 
                             <button
                                 type="submit"
-                                disabled={loading}
+                                disabled={loading || submittingRef.current}
                                 className={`
                                     rounded-lg px-4 py-2.5
                                     text-sm font-medium text-white

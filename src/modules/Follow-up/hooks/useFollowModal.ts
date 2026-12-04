@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { useFollowUp } from "@/app/providers/FollowUp/FollowUpProvider";
 
@@ -40,6 +40,7 @@ export function useFollowModal({
         useState<ActiveFollowModal | null>(null);
 
     const [modalLoading, setModalLoading] = useState(false);
+    const submittingRef = useRef(false);
 
     const { showToast } = useToast();
     // ABERTURA DOS MODAIS
@@ -108,11 +109,9 @@ export function useFollowModal({
     // FECHAMENTO
 
     const handleCloseModal = useCallback(() => {
-
         if (modalLoading) return;
 
         setActiveModal(null);
-
     }, [modalLoading]);
 
     // CONFIRMAÇÃO
@@ -120,29 +119,30 @@ export function useFollowModal({
     const handleConfirmModal = useCallback(
         async (data: FollowModalData) => {
 
-            if (!activeModal || modalLoading) return;
+            if (
+                !activeModal ||
+                submittingRef.current
+            ) return;
+
+            submittingRef.current = true;
+            setModalLoading(true);
 
             const { followUp, mode } = activeModal;
 
-
-            setModalLoading(true);
-
             try {
-
                 switch (mode) {
 
                     case "next": {
-
                         await scheduleNext(followUp.id, {
                             antigoId: followUp.id,
                             observacao: data.observacao
                         });
-                        showToast("Follow Up concluido", "success")
+
+                        showToast("Follow Up concluído", "success");
                         break;
                     }
 
                     case "reschedule": {
-
                         if (!data.proximoContato) {
                             throw new Error(
                                 "Informe a nova data do contato."
@@ -155,15 +155,14 @@ export function useFollowModal({
                             observacao: data.observacao?.trim() || null
                         });
 
-                        showToast("Follow up Reagendado com sucesso", "success")
+                        showToast("Follow Up reagendado com sucesso", "success");
                         break;
                     }
 
-
-
                     case "cancel": {
                         await handleCancel(followUp, data.observacao);
-                        showToast("Follow Up Cancelado com sucesso", "success")
+
+                        showToast("Follow Up cancelado com sucesso", "success");
                         break;
                     }
                 }
@@ -173,19 +172,17 @@ export function useFollowModal({
                 await onSuccess?.();
 
             } finally {
-
+                submittingRef.current = false;
                 setModalLoading(false);
-
             }
-
         },
         [
             activeModal,
-            modalLoading,
             scheduleNext,
             reschedule,
             handleCancel,
-            onSuccess
+            onSuccess,
+            showToast
         ]
     );
 
