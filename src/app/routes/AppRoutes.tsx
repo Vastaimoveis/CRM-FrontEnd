@@ -14,6 +14,7 @@ import FollowUps from '@/modules/Follow-up/pages/followUpPage'
 import HomePage from '@/modules/Home/HomePage'
 import ScriptPage from '@/modules/Scripts/ScriptPage'
 import AtivarContaPage from '@/modules/AtivarConta/pages/AtivarContaPage'
+import DocumentsPage from '@/modules/Documents/page/DocumentsPage'
 
 function App() {
 
@@ -33,7 +34,9 @@ function App() {
             element={
               <PrivateRoute>
                 <DashboardLayout>
-                  <HomePage />
+                  <RoleGuard permission={PermissionName.LEAD_VIEW}>
+                    <HomePage />
+                  </RoleGuard>
                 </DashboardLayout>
               </PrivateRoute>
             }
@@ -45,7 +48,9 @@ function App() {
             element={
               <PrivateRoute>
                 <DashboardLayout>
-                  <FunilPage />
+                  <RoleGuard permission={PermissionName.LEAD_CREATE}>
+                    <FunilPage />
+                  </RoleGuard>
                 </DashboardLayout>
               </PrivateRoute>
             }
@@ -56,7 +61,9 @@ function App() {
             element={
               <PrivateRoute>
                 <DashboardLayout>
-                  <LeadsPage />
+                  <RoleGuard permission={PermissionName.LEAD_CREATE}>
+                    <LeadsPage />
+                  </RoleGuard>
                 </DashboardLayout>
               </PrivateRoute>
             }
@@ -67,7 +74,9 @@ function App() {
             element={
               <PrivateRoute>
                 <DashboardLayout>
-                  <FollowUps />
+                  <RoleGuard permission={PermissionName.FOLLOWUP_VIEW}>
+                    <FollowUps />
+                  </RoleGuard>
                 </DashboardLayout>
               </PrivateRoute>
             } />
@@ -120,6 +129,18 @@ function App() {
             }
           />
 
+          <Route
+            path="/Documentos"
+            element={
+              <PrivateRoute>
+                <DashboardLayout>
+                  <RoleGuard permission={PermissionName.DOCUMENT_VIEW}>
+                    <DocumentsPage />
+                  </RoleGuard>
+                </DashboardLayout>
+              </PrivateRoute>
+            }
+          />
 
 
         </Routes>

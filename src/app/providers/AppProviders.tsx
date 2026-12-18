@@ -8,6 +8,7 @@ import { ScriptProvider } from "./Script/ScriptProvider";
 import { FunnelProvider } from "./Funnel/FunnelProvider";
 import { FollowUpProvider } from "./FollowUp/FollowUpProvider";
 import { NotificationProvider } from "./Notification/NotificationProvider";
+import { DocumentsProvider } from "./Document/DocumentProvider";
 
 export default function AppProviders({
     children,
@@ -23,7 +24,9 @@ export default function AppProviders({
                                     <FollowUpProvider>
                                         <ScriptProvider>
                                             <NotificationProvider>
-                                                {children}
+                                                <DocumentsProvider>
+                                                    {children}
+                                                </DocumentsProvider>
                                             </NotificationProvider>
                                         </ScriptProvider>
                                     </FollowUpProvider>

@@ -62,6 +62,7 @@ export default function Leads() {
     const { dateReminder,
         openReminder,
         setOpenReminder,
+        savingReminder,
         onCancel,
         onSave,
         onSelect } = useLeadReminder();
@@ -308,8 +309,15 @@ export default function Leads() {
                                         rows={4}
                                         className="w-full border rounded-lg p-3 resize-none"
                                     />
-                                    <LeadsReminderPicker leadId={selectedLead.id} date={dateReminder} onCancel={onCancel} open={openReminder} onSave={onSave} onSelect={onSelect} key={"Date picker reminder"} />
-
+                                    <LeadsReminderPicker
+                                        leadId={selectedLead.id}
+                                        date={dateReminder}
+                                        open={openReminder}
+                                        saving={savingReminder}
+                                        onCancel={onCancel}
+                                        onSave={onSave}
+                                        onSelect={onSelect}
+                                    />
                                     <div className="flex justify-between">
                                         <button
                                             onClick={handleAddNote}
@@ -319,10 +327,21 @@ export default function Leads() {
                                             {saving ? "Salvando..." : "Salvar anotação"}
                                         </button>
                                         <button
+                                            type="button"
                                             onClick={() => setOpenReminder(true)}
-                                            className="mt-2 bg-blue-600 text-white px-4 py-2 rounded-lg"
+                                            disabled={openReminder || savingReminder}
+                                            className="
+        mt-2 rounded-lg bg-blue-600 px-4 py-2
+        text-white transition hover:bg-blue-700
+        disabled:cursor-not-allowed
+        disabled:opacity-50
+    "
                                         >
-                                            Novo lembrete
+                                            {savingReminder
+                                                ? "Criando lembrete..."
+                                                : openReminder
+                                                    ? "Lembrete aberto"
+                                                    : "Novo lembrete"}
                                         </button>
                                     </div>
                                 </div>

@@ -15,8 +15,8 @@ import { useToast } from "../Toast/ToastProvider";
 import { useFunnel } from "../Funnel/FunnelProvider";
 import { getApiErrorMessage } from "@/shared/utils/getApiErrorResponse";
 import type { LeadFilters } from "@/shared/types/filterTypes";
-import { useLeadQueries } from "../hooks/leads/useLeadsQueries";
-import { useLeadMutations } from "../hooks/leads/useLeadsMutation";
+import { useLeadQueries } from "../../hooks/leads/useLeadsQueries";
+import { useLeadMutations } from "../../hooks/leads/useLeadsMutation";
 import { getLeadsPorCorretor } from "@/services/leads/leadsService";
 
 
@@ -59,7 +59,9 @@ export interface LeadContextType {
 
     deleteLead: (id: string) => Promise<boolean>;
     handleEdit: (id: string, data: UpdateLeadDto) => Promise<boolean>;
-    handleDateChange(start: string | null, end: string | null): void
+    handleDateChange(start: string | null, end: string | null): void;
+
+    searchLeads: (filters: LeadFilters) => Promise<Lead[]>;
 }
 
 const LeadContext =
@@ -541,6 +543,19 @@ export function LeadProvider({ children }: { children: ReactNode }) {
         }
     }, [runHandleEdit, handleError]);
 
+    const searchLeads = useCallback(
+        async (filter: LeadFilters): Promise<Lead[]> => {
+            try {
+                const response = await runFetchFilteredLeads(filter);
+
+                return response?.content ?? [];
+            } catch (error) {
+                handleError(error);
+                return [];
+            }
+        },
+        [runFetchFilteredLeads, handleError]
+    );
 
     const value = useMemo<LeadContextType>(() => (
         {
@@ -569,6 +584,7 @@ export function LeadProvider({ children }: { children: ReactNode }) {
             deleteLead,
             handleEdit,
             handleDateChange,
+            searchLeads,
 
         }
     ), [
@@ -593,6 +609,7 @@ export function LeadProvider({ children }: { children: ReactNode }) {
         deleteLead,
         handleEdit,
         handleDateChange,
+        searchLeads,
     ]);
 
     return (

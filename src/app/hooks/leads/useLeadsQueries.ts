@@ -10,7 +10,7 @@ import useRequestLatest from "@/shared/utils/useRequestLatest";
 import { useRequestPromise } from "@/shared/utils/useRequestPromise";
 
 import type { LeadFilters } from "@/shared/types/filterTypes";
-import { useAuth } from "../../Auth/AuthProvider";
+import { useAuth } from "../../providers/Auth/AuthProvider";
 
 export function useLeadQueries() {
     const { requestUser } = useAuth();

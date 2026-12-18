@@ -128,7 +128,7 @@ export default function LeadModal({
           break;
 
         case "LEAD_PHONE_DUPLICATE":
-          showToast(apiError.message, "error");
+          showToast(apiError.message, "warning");
           break;
 
         case "LEAD_ASSIGN_FORBIDDEN":
