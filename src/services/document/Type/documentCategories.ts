@@ -7,10 +7,24 @@ export interface DocumentCategory {
     group: "REGISTRADO" | "MISTA";
 }
 
+
+
 export const DOCUMENT_CATEGORIES: DocumentCategory[] = [
     {
         tipo: "CPF_RG_CNH",
         label: "CPF, RG ou CNH",
+        limit: 3,
+        group: "REGISTRADO",
+    },
+    {
+        tipo: "CERTIDAO",
+        label: "Certidão (nascimento, casamento, divórcio, óbito)",
+        limit: 3,
+        group: "REGISTRADO",
+    },
+    {
+        tipo: "COMPROVANTE_RESIDENCIA",
+        label: "Comprovante de residência",
         limit: 3,
         group: "REGISTRADO",
     },
@@ -27,9 +41,9 @@ export const DOCUMENT_CATEGORIES: DocumentCategory[] = [
         group: "REGISTRADO",
     },
     {
-        tipo: "COMPROVANTE_RESIDENCIA",
-        label: "Comprovante de residência",
-        limit: 3,
+        tipo: "EXTRATO_FGTS",
+        label: "Extrato FGTS",
+        limit: 10,
         group: "REGISTRADO",
     },
     {
@@ -38,12 +52,7 @@ export const DOCUMENT_CATEGORIES: DocumentCategory[] = [
         limit: 10,
         group: "REGISTRADO",
     },
-    {
-        tipo: "EXTRATO_FGTS",
-        label: "Extrato FGTS",
-        limit:  10,
-        group: "REGISTRADO",
-    },
+
     {
         tipo: "IMPOSTO_RENDA",
         label: "Imposto de renda",

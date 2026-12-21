@@ -1,15 +1,16 @@
 
 export type TipoDocumento =
     | "CPF_RG_CNH"
-    | "HOLERITE"
-    | "ESTADO_CIVIL"
+    | "CERTIDAO"
     | "COMPROVANTE_RESIDENCIA"
-    | "CARTEIRA_TRABALHO"
+    | "HOLERITE"
     | "EXTRATO_FGTS"
+    | "CARTEIRA_TRABALHO"
     | "IMPOSTO_RENDA"
+    | "ESTADO_CIVIL"
     | "EXTRATO_BANCARIO"
     | "OUTROS";
-
+ 
 export type TipoParticipante = "PRINCIPAL" | "SECUNDARIO";
 
 export interface DocumentUploadRequest {
@@ -135,12 +136,6 @@ export const DOCUMENT_CATEGORIES: DocumentCategory[] = [
         group: "REGISTRADO",
     },
     {
-        tipo: "ESTADO_CIVIL",
-        label: "Estado civil",
-        limit: 3,
-        group: "REGISTRADO",
-    },
-    {
         tipo: "COMPROVANTE_RESIDENCIA",
         label: "Comprovante de residência",
         limit: 3,
@@ -162,7 +157,7 @@ export const DOCUMENT_CATEGORIES: DocumentCategory[] = [
         tipo: "IMPOSTO_RENDA",
         label: "Imposto de renda",
         limit: 3,
-        group: "MISTA",
+        group: "REGISTRADO",
     },
     {
         tipo: "EXTRATO_BANCARIO",
