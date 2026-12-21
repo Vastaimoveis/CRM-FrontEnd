@@ -9,7 +9,13 @@ import {
     LoaderCircle,
 } from "lucide-react";
 
-import { useMemo, useState, type ChangeEvent } from "react";
+import {
+    useMemo,
+    useRef,
+    useState,
+    type ChangeEvent,
+    type DragEvent,
+} from "react";
 
 import {
     type TipoDocumento,
@@ -103,6 +109,10 @@ export default function AddDocumentsModal({
     const [generalError, setGeneralError] = useState<string | null>(null);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const [isDragging, setIsDragging] = useState(false);
+
+
     const selectedCategoryData = DOCUMENT_CATEGORIES.find(
         (category) => category.tipo === selectedCategory
     );
@@ -128,14 +138,42 @@ export default function AddDocumentsModal({
     const getCategoryCount = (tipo: TipoDocumento) => {
         return documentsCount.find((item) => item.tipo === tipo)?.count ?? 0;
     };
+    const isUploadDisabled =
+        uploading ||
+        !selectedCategoryData ||
+        getCategoryCount(selectedCategory) >= selectedCategoryData.limit;
 
-    const handleSelectFiles = (event: ChangeEvent<HTMLInputElement>) => {
-        const files = Array.from(event.target.files ?? []);
+    const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+        event.preventDefault();
+        event.stopPropagation();
 
-        // Permite selecionar novamente o mesmo arquivo.
-        event.target.value = "";
+        setIsDragging(false);
 
-        if (files.length === 0) return;
+        if (isUploadDisabled) return;
+
+        const files = Array.from(event.dataTransfer.files);
+
+        handleFiles(files);
+    };
+
+    const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+        event.preventDefault();
+        event.stopPropagation();
+
+        if (!isUploadDisabled) {
+            setIsDragging(true);
+        }
+    };
+
+    const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
+        event.preventDefault();
+
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setIsDragging(false);
+        }
+    };
+    const handleFiles = (files: File[]) => {
+        if (files.length === 0 || uploading) return;
 
         setGeneralError(null);
         setSuccessMessage(null);
@@ -199,6 +237,17 @@ export default function AddDocumentsModal({
         if (errors.length > 0) {
             setGeneralError(errors.join("\n"));
         }
+    };
+
+    const handleSelectFiles = (
+        event: ChangeEvent<HTMLInputElement>
+    ) => {
+        const files = Array.from(event.target.files ?? []);
+
+        // Permite selecionar novamente o mesmo arquivo.
+        event.target.value = "";
+
+        handleFiles(files);
     };
 
     const handleRemoveFile = (id: string) => {
@@ -435,49 +484,89 @@ export default function AddDocumentsModal({
 
                     {/* SELEÇÃO DE ARQUIVOS */}
                     <section>
-                        <label
+                        <div
+                            onClick={() => {
+                                if (!isUploadDisabled) {
+                                    fileInputRef.current?.click();
+                                }
+                            }}
+                            onDrop={handleDrop}
+                            onDragOver={handleDragOver}
+                            onDragLeave={handleDragLeave}
+                            role="button"
+                            tabIndex={isUploadDisabled ? -1 : 0}
+                            onKeyDown={(event) => {
+                                if (
+                                    !isUploadDisabled &&
+                                    (event.key === "Enter" || event.key === " ")
+                                ) {
+                                    event.preventDefault();
+                                    fileInputRef.current?.click();
+                                }
+                            }}
                             className={`
-                                flex cursor-pointer flex-col
-                                items-center justify-center gap-3
-                                rounded-2xl border-2 border-dashed
-                                border-slate-300 bg-slate-50
-                                px-5 py-8 text-center transition
-                                hover:border-slate-500 hover:bg-slate-100
-                                ${uploading ? "pointer-events-none opacity-50" : ""}
-                            `}
+            flex items-center gap-4
+            rounded-2xl border-2 border-dashed
+            px-4 py-5 transition-all duration-200
+            ${isUploadDisabled
+                                    ? "cursor-not-allowed border-slate-200 bg-slate-100 opacity-50"
+                                    : isDragging
+                                        ? "cursor-copy border-blue-500 bg-blue-50"
+                                        : "cursor-pointer border-slate-300 bg-slate-50 hover:border-slate-500 hover:bg-slate-100"
+                                }
+        `}
                         >
-                            <div className="
-                                flex h-12 w-12 items-center
-                                justify-center rounded-xl
-                                bg-white text-slate-600 shadow-sm
-                            ">
-                                <Upload size={23} />
-                            </div>
-
-                            <div>
-                                <p className="text-sm font-semibold text-slate-800">
-                                    Clique para selecionar arquivos
-                                </p>
-
-                                <p className="mt-1 text-xs text-slate-500">
-                                    Você pode selecionar vários arquivos da mesma categoria.
-                                </p>
-                            </div>
-
                             <input
+                                ref={fileInputRef}
                                 type="file"
                                 multiple
-                                disabled={
-                                    uploading ||
-                                    !selectedCategoryData ||
-                                    getCategoryCount(selectedCategory) >=
-                                    selectedCategoryData.limit
-                                }
+                                disabled={isUploadDisabled}
                                 accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx"
                                 onChange={handleSelectFiles}
                                 className="hidden"
                             />
-                        </label>
+
+                            <div
+                                className={`
+                flex h-12 w-12 shrink-0 items-center
+                justify-center rounded-xl bg-white shadow-sm
+                ${isDragging ? "text-blue-600" : "text-slate-600"}
+            `}
+                            >
+                                <Upload size={23} />
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                                <p className="text-sm font-semibold text-slate-800">
+                                    {isDragging
+                                        ? "Solte os arquivos aqui"
+                                        : "Adicionar documentos"}
+                                </p>
+
+                                <p className="mt-1 text-xs text-slate-500">
+                                    Arraste os arquivos para cá ou clique para selecionar.
+                                </p>
+
+                                <p className="mt-1 text-[11px] text-slate-400">
+                                    PDF, JPG, PNG, WEBP, DOCX e XLSX · Máximo de 15 MB por arquivo.
+                                </p>
+                            </div>
+
+                            <div className="
+            hidden shrink-0 rounded-lg
+            border border-slate-200 bg-white
+            px-3 py-2 text-xs font-medium
+            text-slate-600 sm:block
+        ">
+                                Procurar arquivos
+                            </div>
+                        </div>
+
+                        {isUploadDisabled && !uploading && (
+                            <p className="mt-2 text-xs text-amber-600">
+                                O limite de arquivos desta categoria foi atingido.
+                            </p>
+                        )}
                     </section>
 
                     {/* MENSAGENS */}
